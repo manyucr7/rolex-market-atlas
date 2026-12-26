@@ -4,8 +4,8 @@ I published [four dashboards on Tableau Public](https://public.tableau.com/app/p
 
 I checked both versions against my SQL results. For Hong Kong on 13 December 2026, I got 49 matched references, 45 with a lower local asking price. I also checked the phone layouts, the family highlights and the contents of the [workbook](../docs/Rolex-Market-Atlas.twbx).
 
-I published the `docs` folder from `main` and kept individual listing records and my local database out of the release. I update the site manually.
+I kept individual listing records and my local database out of the release. I update the site manually.
 
-I expanded [Watch Studio](https://manyucr7.github.io/rolex-market-atlas/studio.html?ref=126610LV&compare=116610LV) from 30 to 114 references. I added nickname search and linked the four Watch Library references to their 3D views. I also made the Markets summary follow the selected country and date.
+I expanded [Watch Studio](https://manyucr7.github.io/rolex-market-atlas/studio.html?ref=126610LV&compare=116610LV) from 30 to 114 references. I linked 35 watches to their country comparisons. I added a break-even calculator, a chart showing how matching changes the market medians and a breakdown of model errors by family and price band.
 
-[My Tableau notes](../dashboard/README.md) · [Website build](../src/portfolio.py) · [Data sources](../README.md#credit-and-publication)
+[My Tableau notes](../dashboard/README.md) · [Data sources](../README.md#credit-and-publication)

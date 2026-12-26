@@ -39,6 +39,6 @@ I kept the path and the weekly counts in [Price Lab](https://manyucr7.github.io/
 
 ## Evidence
 
-[Executable analysis](../notebooks/03_exploratory_analysis.ipynb) · [Audit](audit.md) · [Model](model.md)
+[Audit](audit.md) · [Model](model.md)
 
 Historical comparisons use [Philmore Koung's 2023 archive](https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings), treating displayed dollar amounts as USD. Regional and dealer calculations adapt [Timepiece Hunter (timepiecehunter.com), December 2026](https://github.com/timepiecehunter/used-rolex-prices). Weekly changes adapt [SoldSignal](https://www.aiplannermail.com/free-resale-price-api/), 2026-W44 through W52. The latter two datasets are attributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No continuous price series joins these sources.

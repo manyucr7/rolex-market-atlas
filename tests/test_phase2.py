@@ -92,6 +92,7 @@ class SQLTests(unittest.TestCase):
             build(self.path, folder)
         self.assertEqual(self.db.sql('SELECT COUNT(*) FROM analysis.weekly_changes').fetchone()[0], 81)
 
+    @unittest.skipUnless((ROOT / "notebooks/02_duckdb_and_sql.ipynb").exists(), "Local study materials")
     def test_workbook_and_lesson_agree(self):
         book = nbformat.read(ROOT / "notebooks/02_duckdb_and_sql.ipynb", as_version=4)
         cells = [c.source.removeprefix("%%sql\n") for c in book.cells if c.source.startswith("%%sql\n")]

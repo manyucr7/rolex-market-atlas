@@ -1,6 +1,6 @@
 # Phase 1 audit · Watch asking prices
 
-[Source versions and credit](../README.md#credit-and-publication) · [Counts by brand](by_brand.csv) · [Row decisions](row_counts.csv) · [Python rules](../src/clean.py)
+[Source versions and credit](../README.md#credit-and-publication) · [Counts by brand](by_brand.csv) · [Row decisions](row_counts.csv)
 
 ## What the 2023 archive supports
 
@@ -50,7 +50,7 @@ I kept **124,042 listing records** across five brands, or 84.2% of the sample. I
 | peer_rows, price_review | Number of screened rows per brand and reference. Flag asks beyond Q1 − 1.5 IQR or Q3 + 1.5 IQR. With fewer than 20 peers including the row itself, or zero spread, leave unassessed. Of 124,042 rows, 3,168 were flagged, 80,241 inside the fences and 40,633 unassessed. No automatic price deletions. |
 | decision | Primary row classification. Only eligible records enter listings. |
 
-The reference, year, size and peer-count thresholds are provisional choices. Review `data/review/references.parquet` before expanding to broad reference rankings. Preserve the raw code and evidence for each manual mapping.
+I treated reference, year, size and peer-count thresholds as review flags. I kept ambiguous codes separate until I could check the original listing labels.
 
 ### Independent 2026 checks
 

@@ -1,7 +1,5 @@
 # How the watch database fits together
 
-[Read the lesson](02_lesson.html) · [Run the notebook](../notebooks/02_duckdb_and_sql.ipynb) · [Table definitions](../sql/01_model.sql) · [View definitions](../sql/02_views.sql) · [Practice queries](../sql/03_workbook.sql)
-
 Before I wrote any joins, I worked out what a row meant in each file. I kept listings, market medians and dealer statistics in separate tables. The same reference can occur in two datasets without representing the same watch, seller, currency conversion or moment in time.
 
 ## Enforced relationships
@@ -18,7 +16,7 @@ erDiagram
 
 | Stored table in market | Rows | Unique key | Reason for the boundary |
 |---|---:|---|---|
-| dim_reference | 11,347 | brand, reference | 28 historical codes cross brand labels. Build the union of both sources. Preserve ambiguous reported model names on the facts. |
+| dim_reference | 11,347 | brand, reference | 28 historical codes cross brand labels. I combined both sources. Preserve ambiguous reported model names on the facts. |
 | dim_country | 30 | country_code | Market name is a lookup. Coverage and rank change over time. |
 | fact_listing | 124,042 | source_row | One eligible historical record. The key applies only to this archive version. No observation date exists. |
 | fact_country | 60 | snapshot_date, country_code | Coverage includes markets without eligible price comparisons. Keep their benchmark gaps null. |
@@ -29,14 +27,9 @@ erDiagram
 
 The last three tables stand alone. Stock age and sell-through can be compared at the same date and model, with one dealer set selected. They measure separate cohorts. Weekly item slugs have no verified manufacturer crosswalk.
 
-## How the build works
+## What I checked
 
-1. [The Python builder](../src/database.py) exposes each of six Parquet files as an input view during the build. The view names disappear after loading. The saved database has no dependency on an absolute path.
-2. [The model script](../sql/01_model.sql) declares typed columns, primary keys, foreign keys and checks. Parent tables load before child tables. Reference codes stay text, price columns use fixed-point decimals and snapshots use dates. I retained selected analytical fields. Phase 1 Parquet and the row ledger preserve the fuller audit trail.
-3. [The view script](../sql/02_views.sql) defines reusable calculations without storing extra copies of the results. Table counts must reconcile to the six files before commit. A failed build rolls back.
-4. [The SQL workbook](../sql/03_workbook.sql) has the same 21 queries as the notebook. I left a join key out of query nine on purpose to show how far the result drifts.
-
-The database is local and ignored by Git. I close connections before rebuilding with `python -m src.database`. Rebuilds replace the named project tables and views. I keep extra queries in a separate schema or SQL file.
+I kept the reference numbers as text and checked each table against its source totals. I tested the country comparison separately because one missing date in a join could silently pair a November ask with a December one.
 
 ## Which view answers which question?
 
@@ -48,7 +41,7 @@ The database is local and ignored by Git. I close connections before rebuilding 
 | dealer_activity | Date, model and source set | 14-day marked rate and active stock age. Never sum across source sets. Totals excluded. |
 | weekly_changes | Week and slug | Change from the previous week when both observations pass quality checks. |
 
-**Metric conventions.** The US is the baseline. A negative gap means a lower local advertised midpoint. A percentage column ending in `_pct` uses 100 for 100%. In Tableau show a percent suffix or divide by 100 before applying percentage formatting. A missing gap means insufficient evidence. A 0% gap means equal prices.
+**Metric conventions.** The US is the baseline. A negative gap means a lower local advertised midpoint. A percentage column ending in `_pct` uses 100 for 100%. A missing gap means insufficient evidence. A 0% gap means equal prices.
 
 **Three different calculations.** For December, the ratio of Hong Kong and US basket medians minus one is +6.7% using all available codes and −7.8% using the same 49 codes. The median of the 49 individual percentage gaps is −13.6%. Neither method reconstructs a median across individual listings. The country table's publisher gap uses a different, worldwide baseline.
 

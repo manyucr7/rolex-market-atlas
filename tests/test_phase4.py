@@ -87,6 +87,7 @@ class StatisticalTests(unittest.TestCase):
             predicted = scores[test].set_index(['reference','condition']).condition_median
             np.testing.assert_allclose(predicted, grouped.reindex(predicted.index))
 
+    @unittest.skipUnless((ROOT / "notebooks/04_statistical_analysis.ipynb").exists(), "Local study materials")
     def test_saved_lesson(self):
         book = nbformat.read(ROOT / 'notebooks/04_statistical_analysis.ipynb', as_version=4)
         nbformat.validate(book)

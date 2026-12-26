@@ -29,12 +29,22 @@
    set('year',years,years.some(([y])=>y===wanted)?wanted:years.at(-1)[0]);
    price();
  }
+ let includeYear=false;
+ function selectEstimate(value){
+   includeYear=value;
+   el('baseMode').setAttribute('aria-pressed',!value);
+   el('blendMode').setAttribute('aria-pressed',value);
+   price();
+ }
+ el('baseMode').onclick=()=>selectEstimate(false);
+ el('blendMode').onclick=()=>selectEstimate(true);
  function price(){
    const cells=matches(), r=cells.find(x=>x.production_year===Number(el('year').value));
-   el('quote').innerHTML=`<div class="cap">Estimated asking price</div><strong>${money(r.estimate)}</strong>
-     <p>${r.reference} · ${r.condition} · ${r.production_year}</p>`+
-     pair('Estimated range',money(r.low)+' – '+money(r.high))+
-     pair('Condition median, all years',money(r.base))+
+   el('quote').innerHTML=`<div class="cap">${includeYear?"Year blend":"Condition median"} · 2023</div><strong>${money(includeYear?r.estimate:r.base)}</strong>
+     <p>${r.reference} · ${r.condition} · ${includeYear?r.production_year:'All production years'}</p>`+
+     (includeYear?'':pair('Year blend · '+r.production_year,money(r.estimate)))+
+     pair('Year blend range',money(r.low)+' – '+money(r.high))+
+     (includeYear?pair('Condition median, all years',money(r.base)):'')+
      pair('Same year / comparable listings',r.year_count+' / '+r.comparables);
    el('yearCaption').textContent=r.family+' · '+r.condition+' · USD';
    const max=Math.max(...cells.map(x=>x.estimate));
@@ -43,13 +53,13 @@
      b.className='yearBar';
      b.setAttribute('aria-pressed',x===r);
      b.innerHTML=`${x.production_year}<span><i style="width:${100*x.estimate/max}%"></i></span><b>${money(x.estimate)}</b>`;
-     b.onclick=()=>{el('year').value=x.production_year;price();el('yearBars').children[cells.indexOf(x)].focus({preventScroll:true})};
+     b.onclick=()=>{el('year').value=x.production_year;selectEstimate(true);el('yearBars').children[cells.indexOf(x)].focus({preventScroll:true})};
      return b;
    }));
  }
  el('ref').onchange=changeReference;
  el('condition').onchange=changeCondition;
- el('year').onchange=price;
+ el('year').onchange=()=>selectEstimate(true);
  changeReference();
 
  const series=unique(D.weeks,'item_name');
@@ -93,6 +103,19 @@
  for(const key of ['watch','method','week'])el(key).onchange=forecast;
  forecast();
 
+ function breakdown(){
+  const key=el('groupBy').value,split=el('sample').value,groups=window.modelErrors[split][key];
+  const max=Math.max(...groups.flatMap(g=>[g.base,g.year]));
+  const signed=v=>v<0?'−'+money(-v,2):v>0?'+'+money(v,2):'$0';
+  const hardest=groups.reduce((a,b)=>a.year>b.year?a:b);
+  el('byline').textContent=`${split} sample · ${hardest.label} had the largest average miss for the year blend at ${money(hardest.year)}, across ${hardest.n.toLocaleString('en-US')} listings. Larger dollar errors can reflect higher watch prices.`;
+  el('groupRows').innerHTML=groups.map(g=>`<tr><th scope="row">${g.label}</th><td>${g.n.toLocaleString('en-US')}</td>
+    <td><div class="errorBar"><i style="width:${100*g.base/max}%"></i></div>${money(g.base)}</td>
+    <td><div class="errorBar year"><i style="width:${100*g.year/max}%"></i></div>${money(g.year)}</td>
+    <td>${signed(g.gain)}</td><td>${signed(g.low)} to ${signed(g.high)}</td></tr>`).join('');
+ }
+ el('groupBy').onchange=breakdown;
+
  function scores(){
    const historical=mode==='archive', split=el('sample').value, rows=D[mode][split];
    el('scoreTitle').textContent=historical?'Historical listing estimates':'One-week forecasts';
@@ -101,11 +124,13 @@
      ' Lower errors indicate closer estimates.';
    el('scores').innerHTML=rows.map(r=>`<tr><td>${r.method}</td><td>${r.n.toLocaleString('en-US')}</td><td>${money(r.MAE,2)}</td><td>${money(r['Median AE'],2)}</td><td>${r.MAPE.toFixed(2)}%</td></tr>`).join('');
    const notes=historical?
-    {Test:'The year blend reduced the average miss by $11.05 compared with the condition median. Its estimated range covered 78.4% of test listings.',
+    {Test:'Adding year reduced the average miss from $3,217 to $3,206 on the same 1,523 test listings. That saves $11.05 per listing, about 0.34%. Reference and condition alone give a useful first estimate. The year blend remains available for exploring individual years.',
      Validation:'Adding production year reduced the average miss by $7.38 per listing. The year blend had the smallest average error in three of four validation folds.'}:
     {Test:'The previous week’s price missed by $831.70 on average. The three-week median did better over these two weeks, a small sample for comparing forecasts.',
      Validation:'The previous week’s price had the lowest average error over four validation weeks. It remained the selected method for the final two weeks.'};
    el('finding').textContent=notes[split];
+   el('accuracy').hidden=!historical;
+   if(historical)breakdown();
  }
  el('sample').onchange=scores;
  function display(next){

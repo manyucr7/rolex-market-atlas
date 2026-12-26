@@ -62,5 +62,5 @@ class ReleaseTests(unittest.TestCase):
             for path in re.findall(r'(?:href|src)="([^"]+)"',html):
                 if not path.startswith(('https://','#')):
                     self.assertFalse(path.startswith('/'))
-                    self.assertTrue((DOCS/path.split('?')[0]).is_file(),path)
+                    self.assertTrue((DOCS/path.split('#')[0].split('?')[0]).is_file(),path)
         self.assertGreater((DOCS/'assets/watch.js').stat().st_size,10000)

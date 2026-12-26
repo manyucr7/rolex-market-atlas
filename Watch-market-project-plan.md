@@ -19,37 +19,6 @@ The **ratio of the two medians** answers how the midpoint of each basket compare
 
 One concrete example is GMT-Master II 126710BLRO. The Hong Kong median was $22,656 from 12 listings across four sources. The US median was $26,435 from 16 listings across seven sources. The difference of $3,779 is a gross asking-price gap. Individual configurations, condition, dealer mix, taxes and fees can differ.
 
-### How I checked the calculation
-
-I used [these source tables](https://github.com/timepiecehunter/used-rolex-prices/tree/a0721b27f9f8c6a45bed5bbcda3a1460c5884eee). I used the standard library to check the result independently of DuckDB.
-
-```python
-import csv
-from pathlib import Path
-from statistics import median
-
-market, base = "HK", "US"
-for month in ["2026-11", "2026-12"]:
-    prices = {market: {}, base: {}}
-    with (Path(month) / "reference_country_prices.csv").open(encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            country, ref = row["country_code"], row["reference"]
-            if country in prices:
-                assert ref not in prices[country]
-                prices[country][ref] = float(row["median_asking_usd"])
-    left, right = prices[market], prices[base]
-    shared = left.keys() & right.keys()
-    if not shared:
-        print(month, "No shared references")
-        continue
-    raw = median(left.values()) / median(right.values()) - 1
-    matched = median(left[r] for r in shared) / median(right[r] for r in shared) - 1
-    typical = median(left[r] / right[r] - 1 for r in shared)
-    lower = sum(left[r] < right[r] for r in shared)
-    print(month, len(left), len(right), f"{raw:+.1%}", len(shared),
-          f"{matched:+.1%}", f"{typical:+.1%}", lower)
-```
-
 ## How the project developed
 
 | Phase | What I did |

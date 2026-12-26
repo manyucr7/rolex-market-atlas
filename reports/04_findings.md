@@ -2,8 +2,6 @@
 
 **I’d use the median asking price for the selected reference and condition and show the counts.** Condition consistently separates asking prices in this archive. A single percentage would hide how much the gap varies from one reference to another.
 
-[Analysis](04_lesson.html) · [My notebook](../notebooks/04_statistical_analysis.ipynb)
-
 ## How strong is the case for a premium?
 
 I used 21,188 of 45,495 historical Rolex records labelled Unworn or Very good. Each of the 91 eligible references had at least 20 records per condition. I divided its Unworn median by its Very good median, subtracted one and expressed the result as a percentage. Each reference counts once.

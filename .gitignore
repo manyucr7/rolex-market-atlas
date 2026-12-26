@@ -21,3 +21,18 @@ __pycache__/
 *.twbr
 node_modules/
 !docs/Rolex-Market-Atlas.twbx
+# Personal notes, exercises and local research files
+/review/
+/notebooks/*.ipynb
+/reports/*_lesson.html
+/reports/07_*
+/sql/03_workbook.sql
+/src/lesson.py
+/src/eda_reader.py
+/src/tableau_reader.py
+/src/collect_history.py
+/src/price_lab.html
+/src/price_report.py
+/src/price_walkthrough.py
+/src/studio_review.py
+/tests/test_phase7.py

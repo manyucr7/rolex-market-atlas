@@ -1,6 +1,6 @@
-# Phase 5 · How I built Rolex Market Atlas in Tableau
+# Phase 5 · Rolex Market Atlas in Tableau
 
-[Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Packaged workbook](../docs/Rolex-Market-Atlas.twbx) · [Source SQL](../sql/04_tableau.sql)
+[Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Packaged workbook](../docs/Rolex-Market-Atlas.twbx)
 
 ## 1. The comparison I wanted to explain
 
@@ -60,6 +60,6 @@ In **04 Condition** I used the 2023 archive. With at least 20 listings per condi
 
 ## 10. What I checked before publishing
 
-I compared the dashboard totals with the [SQL output](../sql/04_tableau.sql), checked the highlight action, and built phone layouts from the same worksheets. I packaged the four extracts with the [workbook generator](../src/tableau.py). I kept the 21 supporting worksheets off the tab bar so the four dashboards are easy to find.
+I compared the dashboard totals with the SQL output, checked the highlight action, and built phone layouts from the same worksheets. I packaged the four extracts in one workbook. I kept the 21 supporting worksheets off the tab bar so the four dashboards are easy to find.
 
 [How I published the project](../reports/06_release.md) · [Data sources and attribution](../README.md#credit-and-publication)

@@ -21,13 +21,13 @@ const context=vm.createContext({
  makeWatch:()=>({update(index,band,focus,amount,back,zoom,w){assert.ok(w.bands.includes(band))}})
 });
 context.window=context;
-for(const asset of ['catalog','editions','models','data','studio']){
+for(const asset of ['catalog','editions','models','mix','markets-data','studio']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/assets/'+asset+'.js'),'utf8'),context,{filename:asset});
 }
 const {watches,ordered,libraryCodes,records,peers}=vm.runInContext('({watches,ordered,libraryCodes,records,peers})',context);
 assert.equal(new Set(watches.map(w=>w.code)).size,watches.length);
 assert.equal(ordered.length,watches.length);
-assert.deepEqual(new Set(libraryCodes),new Set(context.ATLAS.Explorer.map(r=>r.Code)));
+assert.deepEqual(new Set(libraryCodes),new Set(watches.filter(w=>w.brand==='Rolex'&&context.comparisons.library.some(r=>r.Code===w.code)).map(w=>w.code)));
 assert.equal(records.length,context.catalog.length+watches.filter(w=>!w.stats).length);
 assert.equal(node('#bench0.pick').value,'126610LV');
 node('#two').onclick();

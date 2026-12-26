@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 $('#menu').onclick=e=>e.currentTarget.setAttribute('aria-expanded',$('nav').classList.toggle('open'));
-const libraryCodes=new Set(['116500LN','124060','126710BLNR','126710BLRO']);
+const libraryCodes=new Set(archiveMix.codes);
 const parts=['Bezel','Hands','Dial','Movement','Case','Band','Crown & pushers','Crystal'];
 const watches=[
  ['Rolex','GMT-Master II · Pepsi','126710BLRO','Follow the arrow hand around the 24-hour ring to read a second time zone. The red and blue halves make it easy to spot day and night.',
@@ -77,7 +77,7 @@ $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><
 ${controls}</div></section>
 <section class="wrap plate"><div class="overline">On the bench</div><h2 id="sectionHeading">Watch anatomy</h2><p id="compareNote"></p><div class="scroll" id="specs"></div>
 <p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
-<div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. A dash means there’s no exact archive match.</p>
+<section id="mixStudy" class="band"></section><div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. A dash means there’s no exact archive match.</p>
 <div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Hulk, Black Bay, 126610LV…" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
 <div class="scroll"><table><thead><tr><th>Brand</th><th>Model or nickname</th><th>Reference</th><th>Listings</th><th>Median ask</th><th>Studio</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
 <details><summary>Additional band sources</summary><div id="notes"></div></details><p class="fine">Data from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>. Sparse or inconsistent listing labels can split one watch across multiple codes. Medians are hidden below ten listings.</p></section>`;
@@ -105,8 +105,32 @@ function paint(i){
  'Alternative bracelet for this base reference.','Rubber strap offered by a third party for the 3861 Moonwatch.','Alternative from the 79030B range.',
  'One of 83 historical listings recorded rubber. Factory status and fit are unverified.','Owner-reported conversion with replacement end links. Fit is unverified.'][slots[i]];
 }
+function mixPanel(list){
+ const ask=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(v)?0:2});
+ const cards=list.map(w=>{
+  const key=w.brand+'|'+w.code,rows=archiveMix.rows[key];
+  const name=`<div class="overline">${w.brand} · ${w.code}</div><h3>${w.title}</h3>`;
+  if(!rows)return `<article class="panel">${name}<p>${w.stats?'Fewer than ten listings. The price and condition breakdown are withheld.':'No exact brand and reference match in the 2023 archive.'}</p></article>`;
+  const n=w.stats[3],rest=n-rows.reduce((s,r)=>s+r[1],0);
+  return `<article class="panel">${name}<div class="big">${ask(w.stats[4])}</div>
+   <p>Median ask across ${n.toLocaleString('en-US')} listings</p>
+   <div class="mixLegend">Condition &amp; share <span>Median ask</span></div>
+   ${rows.map(([condition,count,amount])=>`<div class="priceRow"><span>${condition} · ${count} (${(100*count/n).toFixed(1)}%)</span><strong>${amount==null?'—':usd(amount)}</strong></div><div class="meter"><i style="width:${100*count/n}%"></i></div>`).join('')}
+   ${rest?'<small>Small condition groups account for '+rest+' more listing'+(rest===1?'':'s')+'.</small>':''}</article>`
+ });
+ const [a,b]=list;
+ let caption='Listing prices can vary with the mix of conditions, configurations and sellers.';
+ if(b&&a.stats?.[4]!=null&&b.stats?.[4]!=null){
+  const gap=b.stats[4]-a.stats[4];
+  caption=gap===0?'The two archive medians are equal.':`${b.code} was ${ask(Math.abs(gap))} (${(100*Math.abs(gap)/a.stats[4]).toFixed(1)}%) ${gap>0?'above':'below'} ${a.code}. The gap reflects the whole listing mix. It cannot isolate the value of a particular feature.`;
+ }else if(b)caption='A price comparison needs at least ten listings for each exact reference. No substitute prices are used.';
+ return `<div class="overline">2023 archive · USD assumed</div><h2>Asking prices by condition</h2><p>${caption}</p>
+  <div class="mixGrid">${cards.join('')}</div><p class="fine">Bars show the share of all listings for each reference. Groups below five are pooled. Medians require ten or more listings. These figures cover all configurations under each code.</p>`
+}
+
 function specs(){
  const list=slots.slice(0,dual?2:1).map(i=>watches[i]);
+ $('#mixStudy').innerHTML=mixPanel(list);
  $('#sectionHeading').textContent=dual?'Component comparison':'Watch anatomy';
  $('#compareNote').textContent=dual?'Select a row to isolate that part on both watches. The drawings use a common display size.':'Select a row to examine that part in 3D.';
  const row=(k,fn)=>`<tr><th>${k}</th>${list.map((v,i)=>`<td>${fn(v,i)}</td>`).join('')}</tr>`;

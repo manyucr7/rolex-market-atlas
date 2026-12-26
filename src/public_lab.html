@@ -12,12 +12,13 @@
 <span class="labStamp">78 references · 420 combinations</span></div>
 <div class="labFilters"><label>Model and reference<select id="ref"></select></label>
 <label>Condition<select id="condition"></select></label><label>Production year<select id="year"></select></label></div>
+<div class="seg estimator" role="group" aria-label="Estimate shown"><button id="baseMode" aria-pressed="true">Reference &amp; condition</button><button id="blendMode" aria-pressed="false">Include production year</button></div>
 <div class="labGrid">
 <article class="quote" aria-live="polite" id="quote"></article>
-<article class="plot"><h3>Estimated ask by production year</h3><p class="muted" id="yearCaption"></p>
+<article class="plot"><h3>Year-adjusted estimates</h3><p class="muted" id="yearCaption"></p>
 <div id="yearBars"></div><small>Production year describes when a watch was made. All estimates use the same historical archive.</small></article>
 </div>
-<p class="labNote">Historical estimates reflect advertised prices. Actual transactions and current market values may differ.</p>
+<p class="labNote">These are 2023 asking prices. Actual sale prices and current values may differ. The year blend’s test range covered 78.4% of held-out listings overall.</p>
 <details class="labDetails"><summary>Estimate and range methodology</summary>
 <p>The model combines the median for the reference and condition with the median for the same production year. A year with ten matching listings gets half the weight. The explorer includes groups with at least five same-year training examples. The full study covered 10,146 listings across 83 references.</p>
 <p>The range uses relative errors from 1,523 separate calibration listings. Its target coverage is 80% overall. On the final test, 1,194 of 1,523 asking prices fell within the range. Coverage can vary by reference. These are historical comparisons within a single archive.</p></details>
@@ -40,8 +41,14 @@
 <section class="labBench"><div class="labRow"><div><div class="overline">Model performance</div><h2 id="scoreTitle">Historical listing estimates</h2></div>
 <label>Evaluation sample<select id="sample"><option>Test</option><option>Validation</option></select></label></div>
 <p class="muted" id="scoreCaption"></p>
-<div class="scroll"><table><thead><tr><th>Method</th><th>Observations</th><th>Mean absolute error</th><th>Median absolute error</th><th>Mean % error (absolute)</th></tr></thead><tbody id="scores"></tbody></table></div>
-<p class="labNote" id="finding"></p></section>
+<p class="labNote" id="finding" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>Method</th><th>Observations</th><th>Mean absolute error</th><th>Median absolute error</th><th>Mean % error (absolute)</th></tr></thead><tbody id="scores"></tbody></table></div>
+</section>
+<section class="labBench" id="accuracy">
+<div class="labRow"><div><div class="overline">Model comparison · mean absolute error</div><h2>Where do estimates miss?</h2></div>
+<label>Group by<select id="groupBy"><option value="family">Watch family</option><option value="band">Actual asking price</option></select></label></div>
+<p id="byline" aria-live="polite"></p>
+<div class="scroll" tabindex="0" aria-label="Model error by group"><table class="errors"><thead><tr><th>Group</th><th>Listings</th><th>Condition</th><th>Year blend</th><th>Saved per ask</th><th>95% range for savings</th></tr></thead><tbody id="groupRows"></tbody></table></div>
+<p class="labNote">Positive savings mean adding year reduced error. A range that crosses zero leaves the direction uncertain. The ranges summarise 2,000 paired resamples within each group. Related listings can make them too narrow. Groups use reported model families or actual asking prices. Both views are exploratory.</p></section>
 <div class="labSources"><b>Data and research</b><p>Historical listing estimates use <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung’s archive</a>. Weekly figures are adapted from <a href="https://www.aiplannermail.com/free-resale-price-api/">SoldSignal</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-<a href="methods.html">Behind the Atlas ↗</a> &nbsp; · &nbsp; <a href="https://github.com/manyucr7/rolex-market-atlas/blob/main/src/price_lab.py">Model code ↗</a></div>
+<a href="methods.html">Behind the Atlas ↗</a></div>
 </div>

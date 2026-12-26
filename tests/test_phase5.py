@@ -86,6 +86,7 @@ class DashboardTests(unittest.TestCase):
                 for name in SOURCES:
                     self.assertEqual(z.read(f'Data/{name}.hyper'),(OUT/'Data'/f'{name}.hyper').read_bytes())
 
+    @unittest.skipUnless((ROOT / "reports/05_lesson.html").exists(), "Local study materials")
     def test_guide_and_demo(self):
         lesson=(ROOT/'reports/05_lesson.html').read_text()
         self.assertEqual(lesson.count('<circle '),94)

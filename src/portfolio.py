@@ -15,18 +15,19 @@ PROFILE='https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market
 
 def page_assets(key):
     if key == 'price-lab':
-        return ('<link rel="stylesheet" href="assets/price-lab.css?v=1">'
-                '<script defer src="assets/price-data.js?v=1"></script>'
-                '<script defer src="assets/price-lab.js?v=1"></script>')
+        return ('<link rel="stylesheet" href="assets/price-lab.css?v=8">'
+                '<script defer src="assets/price-data.js?v=8"></script>'
+                '<script defer src="assets/errors.js?v=8"></script><script defer src="assets/price-lab.js?v=8"></script>')
     if key == 'methods':
         return ('<link rel="stylesheet" href="assets/studio.css">'
                 '<script defer src="assets/methods.js?v=story"></script>')
     if key == 'studio':
-        scripts = ['catalog','editions','models','collector','studio']
-        return ('<link rel="stylesheet" href="assets/studio.css?v=101">' +
-                ''.join(f'<script defer src="assets/{name}.js?v=101"></script>' for name in scripts))
-    version = 6
+        scripts = ['catalog','mix','editions','models','collector','studio']
+        return ('<link rel="stylesheet" href="assets/studio.css?v=108">' +
+                ''.join(f'<script defer src="assets/{name}.js?v=108"></script>' for name in scripts))
+    version = 8
     return ('<script defer src="assets/data.js"></script>'
+            + ('<script defer src="assets/markets-data.js?v=8"></script>' if key in ('index','references') else '') +
             f'<script defer src="assets/site.js?v={version}"></script>')
 
 
@@ -65,7 +66,7 @@ def render():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Rolex Market Atlas — Abhimanyu Lakra</title>
 <meta name="description" content="{description}">
-<link rel="stylesheet" href="assets/atlas.css?v=5"><link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/atlas.css?v=8"><link rel="stylesheet" href="assets/insights.css?v=8"><link rel="icon" href="assets/mark.svg">
 {page_assets(key)}
 </head><body data-page="{key}">
 <a class="skip" href="#main">Skip to analysis</a>
@@ -75,7 +76,7 @@ def render():
 <a class="out" href="{GH}">GitHub ↗</a></div></header>
 <main id="main">{content}</main>
 <footer><div class="wrap"><div class="end"><div><b>Abhimanyu Lakra</b><p>{credit}</p></div>
-<div><a href="methods.html">Sources &amp; calculations</a><a href="{PROFILE}">Tableau Public ↗</a><a href="{GH}">Source code ↗</a></div></div>
+<div><a href="methods.html">Sources &amp; calculations</a><a href="{PROFILE}">Tableau Public ↗</a><a href="{GH}">GitHub ↗</a></div></div>
 <small>Market and dealer measures adapted from <a href="https://timepiecehunter.com">Timepiece Hunter</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> &nbsp; / &nbsp; Historical summaries from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>.</small></div></footer></body></html>"""
         (DOCS/f'{key}.html').write_text(html)
 

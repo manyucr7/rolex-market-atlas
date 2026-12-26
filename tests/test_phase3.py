@@ -73,6 +73,7 @@ class EdaTests(unittest.TestCase):
         """).fetchone()
         self.assertEqual(result, (9,3,-9.29))
 
+    @unittest.skipUnless((ROOT / "notebooks/03_exploratory_analysis.ipynb").exists(), "Local study materials")
     def test_saved_lesson(self):
         book = nbformat.read(ROOT/'notebooks/03_exploratory_analysis.ipynb', 4)
         nbformat.validate(book)
