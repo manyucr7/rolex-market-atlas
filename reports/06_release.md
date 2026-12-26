@@ -51,7 +51,7 @@ python -m unittest discover -s tests
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Visit http://127.0.0.1:8000/ and try all six pages. The [studio source](../web/watch.js) uses Three.js geometry for the case, movement, dial, hands and bezel. The slider moves these layers apart along the case axis. The models illustrate mechanics and carry no pricing or manufacturer specifications.
+Visit http://127.0.0.1:8000/ and try all six pages. The [studio source](../web/collector.js) uses Three.js to illustrate five watches. Compare two references, isolate a component and switch bands independently. The drawings simplify the mechanics. Run `python -m src.studio_catalog` after building the pinned DuckDB database to regenerate the grouped historical catalogue.
 
 **Exercise** · In References compare Taiwan with the US for 126710BLRO in December. Increase extra costs above 21.34%. The quote advantage should disappear. In Condition keep 20 per group, move the threshold from 0% to 10% and compare 90/91 with 52/91. The exact sign test at 10% gives a two-sided p-value of about 0.208. That is weak evidence for a systematic difference from 10%. It does not establish a universal adjustment.
 

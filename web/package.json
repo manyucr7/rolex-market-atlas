@@ -5,6 +5,6 @@
   },
   "private": true,
   "scripts": {
-    "build": "esbuild watch.js --bundle --minify --outfile=../docs/assets/watch.js"
+    "build": "esbuild watch.js --bundle --minify --outfile=../docs/assets/watch.js && esbuild collector.js --bundle --minify --outfile=../docs/assets/collector.js"
   }
 }

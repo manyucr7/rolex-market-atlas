@@ -12,7 +12,7 @@
 | When does a price advantage disappear? | [References](https://manyucr7.github.io/rolex-market-atlas/references.html) · Add hypothetical costs to one market. |
 | How much does the dealer sample matter? | [Dealers](https://manyucr7.github.io/rolex-market-atlas/activity.html) · Compare overlapping samples and inspect their denominators. |
 | Is a 10% condition adjustment justified? | [Condition](https://manyucr7.github.io/rolex-market-atlas/condition.html) · Change the sample rule and rerun the sign test. |
-| What sits beneath a watch dial? | [Watch studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) · Rotate three original Three.js designs and separate five layers. |
+| What sits beneath a watch dial? | [Watch studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) · Compare five illustrated references, isolate eight components and try different bands. |
 | Can I reproduce the result? | [Methods](https://manyucr7.github.io/rolex-market-atlas/methods.html) · Trace one pair back to the data and SQL. |
 
 Everything runs in the browser using published summaries. The two 2026 snapshots measure asking prices. The historical condition analysis uses a separate 2023 archive. No affiliation with Rolex.
