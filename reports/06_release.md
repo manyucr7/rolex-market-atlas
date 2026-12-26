@@ -1,6 +1,6 @@
 # Phase 6 · From workbook to public portfolio
 
-[Open the site](https://manyucr7.github.io/rolex-market-atlas/) · [Get the packaged workbook](../docs/Rolex-Market-Atlas.twbx) · [Return to the Tableau workshop](../dashboard/README.md)
+[Open the site](https://manyucr7.github.io/rolex-market-atlas/) · [Open Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Get the packaged workbook](../docs/Rolex-Market-Atlas.twbx) · [Return to the Tableau workshop](../dashboard/README.md)
 
 ## 1. Test the story before styling it
 
@@ -20,7 +20,7 @@ Ask which step changed the conclusion. The US midpoint rose when we restricted t
 ## 2. Refine the Tableau edition
 
 1. Work from a copy of the TWBX. Right-click the first dashboard tab and choose **Unhide All Sheets** to inspect the calculations. The build guide explains how to reproduce all 21 sheets.
-2. On the fourth card, format the label as `MIN(Cheaper) / MIN(Matched)` with the slash typed between the inserted fields. The counts repeat on every row of a selected basket. Summing would multiply the counts. Keep both market and date controls single-select.
+2. On the fourth card, put both Cheaper and Matched on Text and format the label as `MIN(Cheaper) / MIN(Matched)` with the slash typed between the inserted fields. The counts repeat on every row of a selected basket. Summing would multiply the counts. Keep both market and date controls single-select. The first published draft showed only “/ 49” because Cheaper was on Detail. Inspect the actual rendered card after publishing, even if the SQL tests pass.
 3. Open **Dashboard → Actions**. Use Highlight for the family comparison. A filter action would remove context. Check that selecting and clearing a mark leaves the headline counts intact.
 4. Open **Device Preview** for all four dashboards. On Phone check the two-column cards, scroll through the stacked charts, tap a mark and inspect the source note. Compare with the desktop layout. See [Tableau device layouts](https://help.tableau.com/current/pro/desktop/en-us/dashboards_dsd_create.htm).
 5. Restore Hong Kong, December, 126710BLRO and 20 per condition. Hide the supporting sheets and return to Markets. The published package should contain exactly the four approved aggregate extracts and the TWB.
@@ -29,11 +29,11 @@ Ask which step changed the conclusion. The US midpoint rose when we restricted t
 
 Open the reviewed package in Tableau Public Desktop. Select **File → Save to Tableau Public** or **Save to Tableau Public As** for a new copy. Sign in to the intended profile and use **Rolex Market Atlas**. Check for an existing workbook before saving. A public view can expose its underlying extracts. [Tableau publishing guide](https://help.tableau.com/current/pro/desktop/en-us/publish_workbooks_tableaupublic.htm)
 
-In the web view use **Edit Details**, add the portfolio URL and data credits, and check tab navigation. Suggested description follows.
+In the web view enable **Settings → Show Sheets** to expose all four dashboard tabs. Use **Edit Details**, add the portfolio URL and data credits, and check tab navigation. Suggested description follows.
 
-> Hong Kong looks more expensive than the US until we compare the same Rolex references. Explore two snapshots of asking prices, dealer activity and a separate historical condition study. Data adapted from Timepiece Hunter (CC BY 4.0) and Philmore Koung’s 2023 Luxury Watch Listings. Independent analysis by Abhimanyu Lakra.
+> Hong Kong looks pricier than the US until we match 49 Rolex references. Explore asking prices, dealer activity and condition. Adapted from Timepiece Hunter (CC BY 4.0) and Philmore Koung. #DataAnalytics #Watches
 
-Copy the **Share** link to the first dashboard. Check it signed out. Use the verified `https://public.tableau.com/views/.../...` address without query parameters for `viewURL` in [site.js](../docs/assets/site.js). The homepage loads the embedded dashboard on demand. Until that address is available, visitors can use the browser analysis and the TWBX download independently.
+Copy the **Share** link to the first dashboard. Check it signed out. Use the verified `https://public.tableau.com/views/.../...` address without query parameters for `viewURL` in [site.js](../docs/assets/site.js). The homepage loads the embedded dashboard on demand. Visitors can also use the browser analysis and the TWBX download independently.
 
 ## 4. Build the web edition
 

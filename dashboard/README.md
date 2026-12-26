@@ -65,7 +65,7 @@ Drag KeepSelection to **Filters**, tick **Show** only. Right-click that filter �
 1. Rename the sheet **Pairs AllGap**. Choose **Text** on the Marks card. Leave Rows and Columns empty.
 2. Drag AllGap to Text. Open its pill menu and choose **Measure → Minimum**. Double-click Text to set a bold 22 pt value. Choose **Fit → Entire View**.
 3. Drag LocalCodes and USCodes to Detail and change both to Minimum. Edit Tooltip and insert these fields with the Insert menu. Include which country supplies each count.
-4. Duplicate three times. Replace the Text pill with MIN(MatchedGap), MIN(TypicalGap) and MIN(Matched). Clear the old Detail fields. On the last card add MIN(Cheaper) to Detail and insert it into the label before MIN(Matched), separated by a slash. Name each copy for its metric.
+4. Duplicate three times. Replace the Text pill with MIN(MatchedGap), MIN(TypicalGap) and MIN(Matched). Clear the old Detail fields. On the last card add MIN(Cheaper) to Text and insert it into the label before MIN(Matched), separated by a slash. Name each copy for its metric.
 
 **Why Minimum?** The market summaries repeat on every matching row. For December Hong Kong, all 49 rows carry the same Matched value. SUM would report 2,401. MIN returns 49. This works only while a single date and market are selected. A useful independent check is COUNTD(Code).
 

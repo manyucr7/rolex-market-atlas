@@ -18,6 +18,11 @@ class ReleaseTests(unittest.TestCase):
             for name in z.namelist():
                 self.assertNotRegex(z.read(name), rb'/(Users|private/var|home)/')
 
+    def test_count_card_binds_both_values_to_text(self):
+        sheet=ET.parse(OUT/(BOOK+'.twb')).find("worksheets/worksheet[@name='Pairs Matched']")
+        self.assertCountEqual([t.get('column') for t in sheet.findall('.//encodings/text')],
+                              ['[Pairs].[min:Cheaper:qk]','[Pairs].[min:Matched:qk]'])
+
     def test_phone_layouts_reuse_desktop_worksheets(self):
         dashboards=ET.parse(OUT/(BOOK+'.twb')).findall('./dashboards/dashboard')
         self.assertEqual(len(dashboards),4)
@@ -57,5 +62,5 @@ class ReleaseTests(unittest.TestCase):
             for path in re.findall(r'(?:href|src)="([^"]+)"',html):
                 if not path.startswith(('https://','#')):
                     self.assertFalse(path.startswith('/'))
-                    self.assertTrue((DOCS/path).is_file(),path)
+                    self.assertTrue((DOCS/path.split('?')[0]).is_file(),path)
         self.assertGreater((DOCS/'assets/watch.js').stat().st_size,10000)

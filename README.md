@@ -1,6 +1,6 @@
 # Rolex Market Atlas
 
-[Explore the interactive portfolio](https://manyucr7.github.io/rolex-market-atlas/) · [Download the Tableau workbook](https://manyucr7.github.io/rolex-market-atlas/Rolex-Market-Atlas.twbx) · [Follow the release walkthrough](reports/06_release.md)
+[Explore the interactive portfolio](https://manyucr7.github.io/rolex-market-atlas/) · [View on Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Download the Tableau workbook](https://manyucr7.github.io/rolex-market-atlas/Rolex-Market-Atlas.twbx) · [Follow the release walkthrough](reports/06_release.md)
 
 **Is the same Rolex cheaper in Hong Kong?** In the December 2026 snapshot, 45 of 49 matched references had a lower median asking price there than in the US. The comparison reverses when we include every available code. This project shows why the choice of comparison group matters.
 

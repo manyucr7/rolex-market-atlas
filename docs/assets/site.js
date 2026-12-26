@@ -12,8 +12,8 @@ const cards=items=>`<div class="stats">${items.map(([title,value,desc],i)=>`<div
 const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const intro=(cap,title,desc)=>`<section class="hero"><div class="wrap intro"><div class="cap">${cap}</div><h1>${title}</h1><p>${desc}</p></div></section>`;
 const art=`<div class="art"><div class="watch" tabindex="0" aria-label="Original Atlas watch. Drag or use the arrow keys to rotate."></div><span class="tag">ATLAS 01 &nbsp; / &nbsp; DRAG TO ROTATE</span></div>`;
-const download=`<a href="Rolex-Market-Atlas.twbx" class="btn" download>Download Tableau workbook ↓</a>`;
-const viewURL='';
+const download=`<a href="Rolex-Market-Atlas.twbx" class="btn" download>Download workbook (.twbx) ↓</a>`;
+const viewURL='https://public.tableau.com/views/Rolex-Market-Atlas/01Markets';
 const clear=`<button class="clear" id="clear">Clear selection</button>`;
 $('#menu').onclick=e=>e.currentTarget.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 function mount(title,desc,controls,draw){
@@ -50,10 +50,10 @@ function dots(rows,tip,choose){
 }
 function markBars(i){$$('.bar').forEach((b,n)=>b.setAttribute('aria-pressed',i===n))}
 function tableaubox(){
- return `<section class="band" id="tableau"><div class="row"><div><div class="overline">Tableau edition</div><h2>Explore all four dashboards</h2></div><div class="flex">${viewURL?'<button id="load" class="primary">Open interactive view</button>':''}${download}</div></div><p>Open the packaged workbook in Tableau Public Desktop. The four data extracts are included.</p><div id="embed"></div></section>`
+ return `<section class="band" id="tableau"><div class="row"><div><div class="overline">Tableau edition</div><h2>Explore all four dashboards</h2></div><div class="flex">${viewURL?'<button id="load" class="primary">Open interactive view</button>':''}${download}</div></div><p><a href="https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets">View on Tableau Public ↗</a> or download the package with its four extracts. The Tableau controls work independently of the charts above.</p><div id="embed"></div></section>`
 }
 function markets(){
- main.innerHTML=`<section class="hero"><div class="wrap cover"><div class="copy"><div class="cap">Rolex market study &nbsp; / &nbsp; 2026</div><h1>Same watch, <i>different price.</i></h1><p>Hong Kong looks 6.75% more expensive than the US. Match the same 49 Rolex references and the difference flips to 7.84% less. Explore the December snapshot or test another market.</p><div class="flex"><a href="studio.html" class="btn primary">Explore the 3D watch ↗</a><a href="#tableau" class="sub">Tableau workbook ↓</a></div></div>${art}</div></section>`;
+ main.innerHTML=`<section class="hero"><div class="wrap cover"><div class="copy"><div class="cap">Rolex market study &nbsp; / &nbsp; 2026</div><h1>Same watch, <i>different price.</i></h1><p>Hong Kong looks 6.75% more expensive than the US. Match the same 49 Rolex references and the difference flips to 7.84% less. Explore the December snapshot or test another market.</p><div class="flex"><a href="studio.html" class="btn primary">Explore the 3D watch ↗</a><a href="#tableau" class="sub">Tableau edition ↓</a></div></div>${art}</div></section>`;
  const markets=uniq(data.Pairs,'Market').sort();
  mount('Market comparison','Local asking prices relative to the US · USD',dateField()+pick('market','Compare with US',markets,'Hong Kong'),()=>{
  const market=$('#market').value, when=$('#when').value;
@@ -83,7 +83,7 @@ function markets(){
  $('#clear').onclick=()=>{$('#search').value='';focus(-1)};
  $('#search').oninput=list;list();
  dots(rows,tip,t=>focus(families.findIndex(v=>v.Family===t.Family)));
- if($('#load'))$('#load').onclick=()=>{$('#embed').innerHTML=`<iframe title="Rolex Market Atlas in Tableau Public" src="${viewURL}?:showVizHome=no&:embed=yes&:tabs=yes"></iframe><a href="${viewURL}">Open directly on Tableau Public ↗</a>`;$('#load').hidden=true};
+ if($('#load'))$('#load').onclick=()=>{$('#embed').innerHTML=`<iframe title="Rolex Market Atlas in Tableau Public" src="${viewURL}?:embed=yes&:tabs=yes&:showVizHome=no"></iframe><a href="${viewURL}">Open directly on Tableau Public ↗</a>`;$('#load').hidden=true;$('#embed').scrollIntoView({block:'start'})};
  });
 }
 function references(){
@@ -162,4 +162,3 @@ function methods(){
 }
 ({index:markets,references,activity,condition,studio,methods})[page]();
 if($('.watch')){const s=document.createElement('script');s.src='assets/watch.js';document.body.append(s)}
-

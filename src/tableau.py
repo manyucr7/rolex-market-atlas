@@ -227,7 +227,8 @@ class Board:
         if label:
             add(enc,'text',column=names[label])
         for f in detail:
-            add(enc,'lod',column=names[f])
+            # Tableau Public omits Detail-only fields in customized mark labels.
+            add(enc,'text' if label=='Matched' and f=='Cheaper' else 'lod',column=names[f])
         if tip:
             tooltip=add(add(pane,'customized-tooltip'),'formatted-text')
             for i,line in enumerate(tip.split('|')):
