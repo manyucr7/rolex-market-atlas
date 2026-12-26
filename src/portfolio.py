@@ -1,4 +1,4 @@
-"""Write six static GitHub Pages entry points with only the audited aggregate data."""
+"""Write seven static GitHub Pages entry points with only the audited aggregate data."""
 import csv
 from pathlib import Path
 import json
@@ -7,21 +7,25 @@ import zipfile
 from .tableau import ROOT, OUT, SOURCES, BOOK, field_type
 
 DOCS=ROOT/'docs'
-PAGES={'index':'Markets','references':'References','activity':'Dealers','condition':'Condition',
-       'studio':'Watch studio','methods':'Methods'}
+PAGES={'index':'Markets','references':'Watch Library','activity':'Dealers','condition':'Condition',
+       'studio':'Watch Studio','methods':'Behind the Atlas','price-lab':'Price Lab'}
 GH='https://github.com/manyucr7/rolex-market-atlas'
 PROFILE='https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets'
 
 
 def page_assets(key):
+    if key == 'price-lab':
+        return ('<link rel="stylesheet" href="assets/price-lab.css?v=1">'
+                '<script defer src="assets/price-data.js?v=1"></script>'
+                '<script defer src="assets/price-lab.js?v=1"></script>')
     if key == 'methods':
         return ('<link rel="stylesheet" href="assets/studio.css">'
-                '<script defer src="assets/methods.js?v=static"></script>')
+                '<script defer src="assets/methods.js?v=story"></script>')
     if key == 'studio':
         scripts = ['catalog','models','collector','studio']
         return ('<link rel="stylesheet" href="assets/studio.css?v=30">' +
                 ''.join(f'<script defer src="assets/{name}.js?v=30"></script>' for name in scripts))
-    version = 4 if key=='index' else 3
+    version = 5
     return ('<script defer src="assets/data.js"></script>'
             f'<script defer src="assets/site.js?v={version}"></script>')
 
@@ -47,6 +51,7 @@ def render():
         links=''.join(f'<a href="{name}.html" '+('aria-current="page"' if key==name else '')+
                       f'>{label}</a>' for name,label in PAGES.items())
         description = {
+            'price-lab':'Explore historical Rolex asking prices, model uncertainty and weekly market forecasts.',
             'studio':'Compare 30 references across five watch brands in 3D, explore their components and bands, and search historical asking prices by reference.',
             'methods':'How I compared Rolex asking prices across countries, checked for differences in watch condition and tested my estimates.',
         }.get(key,'Explore Rolex asking prices, compare exact references and investigate condition, dealer activity and the mechanics of an original 3D watch.')
@@ -54,11 +59,13 @@ def render():
                   if key in ('studio','methods') else 'Independent analysis of advertised Rolex prices. No affiliation with Rolex.')
         content = (Path(__file__).with_name('methods.html').read_text() if key == 'methods'
                    else '<noscript>Enable JavaScript for interactive charts or <a href="Rolex-Market-Atlas.twbx">download the Tableau workbook</a>.</noscript>')
+        if key == 'price-lab':
+            content += Path(__file__).with_name('public_lab.html').read_text()
         html=f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Rolex Market Atlas — Abhimanyu Lakra</title>
 <meta name="description" content="{description}">
-<link rel="stylesheet" href="assets/atlas.css?v=3"><link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/atlas.css?v=5"><link rel="icon" href="assets/mark.svg">
 {page_assets(key)}
 </head><body data-page="{key}">
 <a class="skip" href="#main">Skip to analysis</a>

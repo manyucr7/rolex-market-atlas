@@ -4,16 +4,21 @@
 
 **Is the same Rolex cheaper in Hong Kong?** In the December 2026 snapshot, 45 of 49 matched references had a lower median asking price there than in the US. The comparison reverses when we include every available code. This project shows why the choice of comparison group matters.
 
-## Phase 6 · Explore the portfolio
+## Explore the portfolio
 
 | Question | Try it |
 |---|---|
 | Does the reversal hold elsewhere? | [Markets](https://manyucr7.github.io/rolex-market-atlas/) · Switch to the UK, highlight a family and inspect the underlying codes. |
-| When does a price advantage disappear? | [References](https://manyucr7.github.io/rolex-market-atlas/references.html) · Add hypothetical costs to one market. |
+| When does a price advantage disappear? | [Watch Library](https://manyucr7.github.io/rolex-market-atlas/references.html) · Add hypothetical costs to one market. |
 | How much does the dealer sample matter? | [Dealers](https://manyucr7.github.io/rolex-market-atlas/activity.html) · Compare overlapping samples and inspect their denominators. |
 | Is a 10% condition adjustment justified? | [Condition](https://manyucr7.github.io/rolex-market-atlas/condition.html) · Change the sample rule and rerun the sign test. |
-| What sits beneath a watch dial? | [Watch studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) · Compare 30 illustrated references across five brands, isolate eight components, try different bands and search Chrono24 by reference. |
-| Can I reproduce the result? | [Methods](https://manyucr7.github.io/rolex-market-atlas/methods.html) · Trace one pair back to the data and SQL. |
+| What sits beneath a watch dial? | [Watch Studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) · Compare 30 illustrated references across five brands, isolate eight components, try different bands and search Chrono24 by reference. |
+| Can I reproduce the result? | [Behind the Atlas](https://manyucr7.github.io/rolex-market-atlas/methods.html) · Trace one pair back to the data and SQL. |
+| How close are the estimates? | [Price Lab](https://manyucr7.github.io/rolex-market-atlas/price-lab.html) · Explore historical asking prices by condition and production year, then compare three weekly forecast methods. |
+
+### Price Lab
+
+The [historical study](src/price_lab.py) uses 10,146 listings across 83 Rolex references. The public explorer shows 420 combinations across 78 references with five or more same-year training examples. The weekly analysis covers five references over nine weeks. Both experiments measure asking prices. All updates are manual. With the project database in place, run `python -m src.public_lab` to rebuild the aggregate data and `python -m src.portfolio` to render the site.
 
 Everything runs in the browser using published summaries. The two 2026 snapshots measure asking prices. The historical condition analysis uses a separate 2023 archive. No affiliation with Rolex.
 
@@ -131,7 +136,7 @@ To regenerate the browser lesson after editing the notebook, run every cell, sav
 | `src`, `tests` | Reproducible transformations and checks |
 | `notebooks`, `reports` | Worked lesson, data dictionary and audit summaries |
 | `sql` | Definitions for the model, views and practice queries |
-| `dashboard`, `docs` | Tableau workbook, aggregate sources and tutorial, and the six-page GitHub Pages portfolio |
+| `dashboard`, `docs` | Tableau workbook, aggregate sources and tutorial, and the seven-page GitHub Pages portfolio |
 
 ## Credit and publication
 

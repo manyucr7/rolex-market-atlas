@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Lab · Rolex Market Atlas — Abhimanyu Lakra</title>
+<meta name="description" content="Explore historical Rolex asking prices, model uncertainty and weekly market forecasts.">
+<link rel="stylesheet" href="assets/atlas.css?v=5"><link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/price-lab.css?v=1"><script defer src="assets/price-data.js?v=1"></script><script defer src="assets/price-lab.js?v=1"></script>
+</head><body data-page="price-lab">
+<a class="skip" href="#main">Skip to analysis</a>
+<header><div class="wrap top"><a class="logo" href="index.html"><img width="36" height="36" src="assets/mark.svg" alt="">Market Atlas</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button>
+<nav id="nav"><a href="index.html" >Markets</a><a href="references.html" >Watch Library</a><a href="activity.html" >Dealers</a><a href="condition.html" >Condition</a><a href="studio.html" >Watch Studio</a><a href="methods.html" >Behind the Atlas</a><a href="price-lab.html" aria-current="page">Price Lab</a></nav>
+<a class="out" href="https://github.com/manyucr7/rolex-market-atlas">GitHub ↗</a></div></header>
+<main id="main"><noscript>Enable JavaScript for interactive charts or <a href="Rolex-Market-Atlas.twbx">download the Tableau workbook</a>.</noscript><section class="hero"><div class="wrap labIntro">
+<div class="cap">07 / Market research</div>
+<h1>Price <i>Lab</i></h1>
+<p>A space to explore how Rolex asking prices vary by reference, condition and production year, and how closely weekly forecasts tracked the market.</p>
+<div class="labSwitch" role="group" aria-label="Price analysis">
+<button id="archiveMode" aria-controls="archiveView" aria-pressed="true">Price explorer</button>
+<button id="weeklyMode" aria-controls="weeklyView" aria-pressed="false">Weekly forecasts</button></div>
+</div></section>
+<div class="wrap plate lab">
+<section id="archiveView">
+<div class="labRow"><div><div class="overline">2023 listing archive &nbsp; / &nbsp; USD assumed</div><h2>Historical asking prices</h2></div>
+<span class="labStamp">78 references · 420 combinations</span></div>
+<div class="labFilters"><label>Model and reference<select id="ref"></select></label>
+<label>Condition<select id="condition"></select></label><label>Production year<select id="year"></select></label></div>
+<div class="labGrid">
+<article class="quote" aria-live="polite" id="quote"></article>
+<article class="plot"><h3>Estimated ask by production year</h3><p class="muted" id="yearCaption"></p>
+<div id="yearBars"></div><small>Production year describes when a watch was made. All estimates use the same historical archive.</small></article>
+</div>
+<p class="labNote">Historical estimates reflect advertised prices. Actual transactions and current market values may differ.</p>
+<details class="labDetails"><summary>Estimate and range methodology</summary>
+<p>The model combines the median for the reference and condition with the median for the same production year. A year with ten matching listings gets half the weight. The explorer includes groups with at least five same-year training examples. The full study covered 10,146 listings across 83 references.</p>
+<p>The range uses relative errors from 1,523 separate calibration listings. Its target coverage is 80% overall. On the final test, 1,194 of 1,523 asking prices fell within the range. Coverage can vary by reference. These are historical comparisons within a single archive.</p></details>
+</section>
+<section id="weeklyView" hidden>
+<div class="labRow"><div><div class="overline">26 Oct – 21 Dec 2026 &nbsp; / &nbsp; USD</div><h2>Weekly market medians</h2></div>
+<span class="labStamp">5 references · 9 weekly snapshots</span></div>
+<div class="labFilters"><label>Model and reference<select id="watch"></select></label>
+<label>Forecast method<select id="method"><option>Last week</option><option>Mean of 3</option><option>Median of 3</option></select></label>
+<label>Week beginning<select id="week"></select></label></div>
+<div class="labGrid"><article class="quote" aria-live="polite" id="weeklyQuote"></article>
+<article class="plot"><h3>Observed and forecast asking prices</h3>
+<div class="labKey"><span>● Median ask</span><span>◆ Forecast</span></div>
+<div id="linePlot"></div><small>Each forecast uses only earlier weeks. The first three observations provide the starting history.</small></article></div>
+<p class="labNote">These published weekly medians summarise Chrono24 listings. Nine weeks give a short view of the market and cannot establish a long-term trend.</p>
+<details class="labDetails"><summary>Forecast methodology</summary>
+<p>Last week carries the previous median forward. The three-week mean averages the previous three observations. The three-week median uses the middle of those prices. Each comparison covers the same weeks and all five references.</p>
+<p>The first four forecast weeks were used to compare methods. The previous week’s median had the lowest average dollar error. That selection stayed fixed for the final two test weeks.</p></details>
+</section>
+<section class="labBench"><div class="labRow"><div><div class="overline">Model performance</div><h2 id="scoreTitle">Historical listing estimates</h2></div>
+<label>Evaluation sample<select id="sample"><option>Test</option><option>Validation</option></select></label></div>
+<p class="muted" id="scoreCaption"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Observations</th><th>Mean absolute error</th><th>Median absolute error</th><th>Mean % error (absolute)</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="labNote" id="finding"></p></section>
+<div class="labSources"><b>Data and research</b><p>Historical listing estimates use <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung’s archive</a>. Weekly figures are adapted from <a href="https://www.aiplannermail.com/free-resale-price-api/">SoldSignal</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<a href="methods.html">Behind the Atlas ↗</a> &nbsp; · &nbsp; <a href="https://github.com/manyucr7/rolex-market-atlas/blob/main/src/price_lab.py">Model code ↗</a></div>
+</div>
+</main>
+<footer><div class="wrap"><div class="end"><div><b>Abhimanyu Lakra</b><p>Independent analysis of advertised Rolex prices. No affiliation with Rolex.</p></div>
+<div><a href="methods.html">Sources &amp; calculations</a><a href="https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets">Tableau Public ↗</a><a href="https://github.com/manyucr7/rolex-market-atlas">Source code ↗</a></div></div>
+<small>Market and dealer measures adapted from <a href="https://timepiecehunter.com">Timepiece Hunter</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> &nbsp; / &nbsp; Historical summaries from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>.</small></div></footer></body></html>

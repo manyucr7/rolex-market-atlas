@@ -94,7 +94,7 @@ function markets(){
  });
 }
 function references(){
- main.innerHTML=intro('02 / Reference explorer','One code, <i>many markets.</i>','Compare the same Rolex across countries. Check how much evidence supports each quote, then see what happens when extra costs enter the picture.');
+ main.innerHTML=intro('02 / Watch Library','One code, <i>many markets.</i>','Compare the same Rolex across countries. Check how much evidence supports each quote, then see what happens when extra costs enter the picture.');
  mount('Country medians','Four selected references · USD',dateField()+pick('ref','Reference',codes,codes.includes(query.get('code'))?query.get('code'):'126710BLRO'),()=>{
  const rows=data.Explorer.filter(r=>r.Code===$('#ref').value&&r.Snapshot===$('#when').value).sort((a,b)=>a.PriceUSD-b.PriceUSD);
  const us=rows.find(t=>t.Benchmark==='US'),r=rows[0];
@@ -168,4 +168,4 @@ function methods(){
  <p>Rendered with <a href="assets/three-LICENSE.txt">Three.js</a>. All designs are independent illustrations. The data is a fixed snapshot and does not update automatically.</p></section>`;
 }
 ({index:markets,references,activity,condition,studio,methods})[page]();
-if($('.watch')){const s=document.createElement('script');s.src='assets/watch.js?v=4';document.body.append(s)}
+if($('.watch')){const s=document.createElement('script');s.src='assets/watch.js?v=5';document.body.append(s)}

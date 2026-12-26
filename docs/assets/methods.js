@@ -13,6 +13,6 @@ if (!document.querySelector('#main > section') && document.querySelector('#main 
   }
   const link = document.createElement('a');
   link.href = 'methods.html?edition=static#explore-prices';
-  link.textContent = 'Read the updated Methods page';
+  link.textContent = 'Read Behind the Atlas';
   document.querySelector('#main').append(link);
 }
