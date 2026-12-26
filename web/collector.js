@@ -12,6 +12,8 @@ const styles=[
  {name:'',face:'#36649a',edge:'#0d253f',accent:'#cedae4',metal:'#b2bbc1',ring:'#929799',half:'#a5a9ae'},
  {name:'',face:'#38637c',edge:'#0d202d',accent:'#e5d8ba',metal:'#ced2d8',ring:'#929799',half:'#a5a9ae'}
 ];
+styles.push({face:'#1c393a',edge:'#0d1b24',metal:'#dbe0e4',ring:'#adb6bb',accent:'#e6cba1'});
+let v={...styles[0],brand:'Rolex',lens:true,dual:true,date:3},modelIndex=0;
 let variant=0,amount=0,selected=0,side=false,yaw=-.41,pitch=.25,roll=-.33,drag;
 let renderer,scene,camera,model,parts,seconds;
 const clips=['bezel','hands','dial','movement','case','band','crown','crystal'];
@@ -19,54 +21,119 @@ const canvas=(size,draw)=>{
  const c=document.createElement('canvas'); c.width=c.height=size; const ctx=c.getContext('2d');
  ctx.translate(size/2,size/2);ctx.scale(size/2,size/2);draw(ctx);return c
 };
-function face(c,bezel=false){
- const v=styles[variant],dress=false;
- c.textAlign='center';c.textBaseline='middle';
- if(bezel){
- c.fillStyle=v.ring;c.fillRect(-1,-1,2,2);c.fillStyle=v.half;c.fillRect(-1,0,2,1);
- if(dress)return;
- if(variant===1){
-  for(let i=0;i<60;i++){
-   c.save();c.rotate(tau*i/60);c.fillStyle='#f8f7ea';
-   if(i%5===0&&i>5){c.font='bold .07px Arial';c.fillText(Math.round(3600/i),0,-.904)}
-   else c.fillRect(-.007,-.965,.014,.052);c.restore()
+// Small dial emblems drawn with paths, independent of external fonts or artwork.
+function imprint(c,ink){
+ c.save();
+ c.scale(.001,.001);
+ c.fillStyle=c.strokeStyle=ink;
+ c.lineWidth=9;c.lineJoin='round';
+ const brand=v.brand;
+ if(brand==='Rolex'){
+  c.fillStyle=v.light?'#79511c':'#f3d28c';
+  c.beginPath();c.moveTo(-68,51);
+  for(let i=-2;i<=2;i++){
+   const y=-65+8*i*i;
+   c.lineTo(i*51,y);c.lineTo(i*33+15,12);
   }
-  c.font='bold .05px Arial';c.fillText('TACHYMETER',0,-.904);return
+  c.lineTo(68,51);c.closePath();c.fill();
+  for(let i=-2;i<=2;i++){c.beginPath();c.arc(i*51,-65+8*i*i,10,0,tau);c.fill()}
+  c.beginPath();c.ellipse(0,42,44,10,0,0,tau);c.fillStyle=v.face;c.fill();
+ }else if(brand==='Tudor'){
+  c.beginPath();c.moveTo(-64,-60);c.quadraticCurveTo(0,-42,64,-60);c.lineTo(59,8);
+  c.quadraticCurveTo(53,51,0,72);c.quadraticCurveTo(-53,51,-59,8);c.closePath();
+  c.moveTo(-60,-22);c.lineTo(60,-22);c.moveTo(0,-20);c.lineTo(0,70);c.stroke()
+ }else if(brand==='Patek Philippe'){
+  for(let i=0;i<4;i++){
+   c.beginPath();c.moveTo(-8,0);c.lineTo(-12,-39);c.lineTo(-32,-61);
+   c.lineTo(32,-61);c.lineTo(12,-39);c.lineTo(8,0);c.fill();c.rotate(PI/2)
+  }
+ }else{
+  c.font='bold 159px Georgia,serif';c.fillText(brand==='Omega'?'Ω':'AP',0,5)
  }
- const count=variant?60:24;
- for(let i=0;i<count;i++){
- c.save();c.rotate(i*tau/count);c.fillStyle='#fff5df';
- if(i===0){c.beginPath();c.moveTo(0,-.843);c.lineTo(-.053,-.958);c.lineTo(.053,-.958);c.fill()}
- else if(i%(variant?10:2)===0){c.font='bold .091px Arial';c.fillText(String(i).padStart(2,'0'),0,-.904)}
- else if(!variant||i<15||i%5===0)c.fillRect(-.008,-.937,.016,.055);
+ c.fillStyle=ink;
+ c.font=brand==='Patek Philippe'||brand==='Audemars Piguet'?'bold 53px Georgia,serif':'bold 80px Georgia,serif';
+ c.fillText(brand.toUpperCase(),0,125,505);
  c.restore()
- }
- return;
+}
+function face(c,bezel=false){
+ c.textAlign='center';c.textBaseline='middle';
+ const ink=v.light?'#162434':v.warm?'#ffda9b':'#faf4e9';
+ if(bezel){
+  c.fillStyle=v.ring;c.fillRect(-1,-1,2,2);c.fillStyle=v.half;c.fillRect(-1,0,2,1);
+  if(variant>=3)return;
+  if(variant===1){
+   for(let i=0;i<60;i++){
+    c.save();c.rotate(tau*i/60);c.fillStyle='#f8f7ea';
+    if(i%5===0&&i>5){c.font='bold .07px Arial';c.fillText(Math.round(3600/i),0,-.904)}
+    else c.fillRect(-.007,-.965,.014,.052);c.restore()
+   }
+   c.font='bold .05px Arial';c.fillText('TACHYMETER',0,-.904);return
+  }
+  const count=variant?60:24;
+  for(let i=0;i<count;i++){
+   c.save();c.rotate(i*tau/count);c.fillStyle=v.light?'#172632':'#fff5df';
+   if(i===0){c.beginPath();c.moveTo(0,-.843);c.lineTo(-.053,-.958);c.lineTo(.053,-.958);c.fill()}
+   else if(i%(variant?10:2)===0){c.font='bold .091px Arial';c.fillText(String(i).padStart(2,'0'),0,-.904)}
+   else if(!variant||i<15||i%5===0)c.fillRect(-.008,-.937,.016,.055);
+   c.restore()
+  }
+  return;
  }
  const grad=c.createRadialGradient(-.34,-.54,.02,0,0,1);
- grad.addColorStop(0,v.face);grad.addColorStop(1,v.edge);c.fillStyle=grad;c.fillRect(-1,-1,2,2);
+ grad.addColorStop(0,v.face);grad.addColorStop(1,v.light?'#c4bcad':v.edge);c.fillStyle=grad;c.fillRect(-1,-1,2,2);
  for(let i=0;i<820;i++){c.rotate(tau/820);c.fillStyle='rgba(255,255,255,'+(.022+.017*Math.sin(i*15.12))+')';c.fillRect(0,-1,.0015,1)}
- if(variant===3){for(let i=-1;i<1;i+=.065)for(let j=-1;j<1;j+=.065){c.fillStyle='#06121c77';c.fillRect(i,j,.059,.059);c.fillStyle='#73aecc44';c.fillRect(i+.006,j,.046,.044)}}
- if(variant===4){for(let i=-1;i<1;i+=.072){c.fillStyle='#080d2077';c.fillRect(-1,i,2,.016);c.fillStyle='#fefefe44';c.fillRect(-1,i+.018,2,.009)}}
- const font=dress?'#271f18':'#faf0dc';
+ if(variant===3||v.grid){
+  const step=v.grid?.142:v.two?.049:v.darkRim?.088:.065;
+  for(let i=-1;i<1;i+=step)for(let j=-1;j<1;j+=step){c.fillStyle=v.darkRim?'#3b221577':'#06121c77';c.fillRect(i,j,step*.93,step*.93);c.fillStyle=v.darkRim?'#efa57170':'#73aecc44';c.fillRect(i+.006,j,step*.76,step*.76)}
+ }
+ if(v.lines)for(let i=-1;i<1;i+=.072){c.fillStyle='#080d2077';c.fillRect(-1,i,2,.016);c.fillStyle='#fefefe44';c.fillRect(-1,i+.018,2,.009)}
+ if(v.inner){c.beginPath();c.arc(0,0,.922,0,tau);c.strokeStyle='#071731';c.lineWidth=.155;c.stroke()}
+ if(v.facets){
+  for(let i=0;i<12;i++){c.rotate(tau/12);c.beginPath();c.moveTo(-.2,-.72);c.lineTo(.2,-.72);c.lineTo(.29,-1);c.lineTo(-.29,-1);c.fillStyle=i%2?'#30201122':'#ffffff77';c.fill()}
+ }
  for(let i=0;i<60;i++){
- c.save();c.rotate(i*tau/60);c.fillStyle=font;c.fillRect(-.004,-.985,i%5?.007:.015,i%5?.044:.065);
- if(i%5===0&&variant!==2){
- c.fillStyle=v.metal;c.fillRect(-.026,-.886,.052,.171);
- if(!dress){c.fillStyle='#d8edda';c.fillRect(-.017,-.868,.034,.137)}
- }
- c.restore();
- }
- c.fillStyle=font;
- if(variant===1){
-  for(const [x,y] of [[-.465,0],[.465,0],[0,.46]]){
-   c.save();c.translate(x,y);c.beginPath();c.arc(0,0,.212,0,tau);c.fillStyle='#0d1114';c.fill();c.strokeStyle='#a7acad';c.lineWidth=.007;c.stroke();
-   for(let i=0;i<30;i++){c.rotate(tau/30);c.fillStyle='#eee';c.fillRect(-.003,-.205,.006,i%5?.014:.043)}
-   c.rotate(x*3+y);c.fillRect(-.007,-.173,.014,.2);c.restore()
+  c.save();c.rotate(i*tau/60);c.fillStyle=ink;c.fillRect(-.004,-.985,i%5?.007:.015,i%5?.044:.065);
+  if(i%5===0&&i!==5*v.date){
+   if(numberAt(i/5)){
+    c.translate(0,-.814);c.rotate(-i*tau/60);
+    if(v.numerals==='quarter')c.fillStyle=v.accent;
+    c.font='bold .139px Georgia,serif';c.fillText(v.numerals==='roman'?['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i/5]:(i/5||12),0,0)
+   }else if(!renderer)c.fillRect(-.02,-.88,.04,.142);
   }
- }else if(variant!==2){c.fillStyle='#fffdef';c.fillRect(.52,-.069,.186,.138);c.fillStyle='#172531';c.font='bold .102px Arial';c.fillText('13',.61,0)}
- c.fillStyle=font;c.font='bold .062px Arial';c.fillText(v.name,0,-.36);
- if(variant!==1){c.font='.038px Arial';c.fillText('A U T O M A T I C',0,.42)}
+  c.restore()
+ }
+ function counter(x,y,moon=false){
+  c.save();c.translate(x,y);
+  c.beginPath();c.arc(0,0,.209,0,tau);c.fillStyle=v.silver?'#c7cace':'#0d1523';c.fill();c.strokeStyle='#a7acad';c.lineWidth=.009;c.stroke();
+  if(v.panda||moon){c.beginPath();c.arc(0,0,.157,0,tau);c.fillStyle=moon?'#123c61':whiteDial;c.fill()}
+  for(let i=0;i<30;i++){c.rotate(tau/30);c.fillStyle=v.silver?'#142024':'#eee';c.fillRect(-.003,-.205,.006,i%5?.014:.043)}
+  if(moon){c.fillStyle='#edc879';c.beginPath();c.arc(.035,-.018,.086,0,tau);c.fill()}
+  else{c.rotate(x*3+y);if(v.panda)c.fillStyle='#182e30';c.fillRect(-.007,-.173,.014,.2)}
+  c.restore()
+ }
+ const whiteDial='#f7f4ed';
+ if(v.chrono||v.calendar==='four'){
+  const y=v.manual&&variant===5?.09:0;
+  counter(-.455,y);counter(.455,y);
+  if(v.chrono===3)counter(0,.46);
+  if(v.calendar==='four')counter(0,-.45)
+ }
+ if(v.calendar||v.pilot)counter(0,.46,!!v.calendar);
+ function aperture(text,x,y){
+  c.fillStyle=whiteDial;c.fillRect(x-.116,y-.058,.232,.116);c.fillStyle='#172531';c.font='bold .085px Arial';c.fillText(text,x,y,.202)
+ }
+ if(v.date)aperture('13',.61*Math.sin(v.date*PI/6),-.61*Math.cos(v.date*PI/6));
+ if(v.calendar==='annual'){aperture('MON',-.345,-.48);aperture('13',0,-.604);aperture('JAN',.345,-.48)}
+ if(v.calendar==='twin'){aperture('MON',-.127,-.574);aperture('JAN',.127,-.574)}
+ c.save();
+ if(v.calendar==='four'){c.translate(0,-.145);c.scale(.55,.55)}
+ else if(v.calendar){c.translate(0,-.329);c.scale(.8,.8)}
+ else c.translate(0,-.51);
+ imprint(c,ink);c.restore();
+ if(!v.chrono&&!v.calendar&&!v.pilot&&v.date!==6){c.fillStyle=ink;c.font='.045px Arial';c.fillText('A U T O M A T I C',0,.42)}
+}
+function numberAt(i){
+ return ['roman','arabic'].includes(v.numerals)|| (v.numerals==='quarter'&&i%3===0)||(v.numerals==='369'&&i&&i%3===0)
 }
 function mesh(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
 const material=(color,metalness=.86,roughness=.25)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
@@ -89,17 +156,20 @@ function build(){
  if(model){model.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});scene.remove(model)}
  model=new T.Group();scene.add(model);
  parts=clips.map(()=>{const g=new T.Group();model.add(g);return g});
- const [bezel,hands,dial,works,body,bracelet,wind,glass]=parts,v=styles[variant],dress=false;
- const steel=material(v.metal,.94,.2),brushed=material(v.metal,.88,.36),gold=material('#efbf71',.85,.26),black=material('#162029',.68,.37),red=material(v.accent,.49,.24),lume=material(dress?'#2c2a21':'#f1f8dc',.08,.26);
+ const [bezel,hands,dial,works,body,bracelet,wind,glass]=parts;
+ const steel=material(v.metal,.94,.2),brushed=material(v.metal,.88,.36),gold=material('#efbf71',.85,.26),black=material('#162029',.68,.37),red=material(v.accent,.49,.24),lume=material(v.light?'#2c2a21':v.warm?'#ffdb95':'#f1f8dc',.08,.26);
  const fabric=band.includes('fabric'),leather=band.includes('Leather'),soft=band.includes('soft touch'),rubber=band.includes('rubber')||band.includes('Rubber');
- const color=leather?'#703f2b':fabric||soft?'#153360':band.includes('Orange')?'#f35c18':'#1c2127';
+ const color=/Taupe/.test(band)?'#a67f65':/Slate/.test(band)?'#53555b':/blue/i.test(band)?'#163658':/black/i.test(band)?'#15191f':leather?'#703f2b':fabric||soft?'#153360':band.includes('Orange')?'#f35c18':'#1c2127';
  const link=material(color,.04,.72);
  ring(body,steel,.85,1,.32,-.08);ring(body,brushed,.79,.97,.066,-.263);ring(body,black,.74,.79,.025,-.279);
  for(const sign of [-1,1]){
   for(const sx of [-1,1]){
    const lug=box(body,brushed,.21,.6,.265,sx*.572,sign*.898,-.075,.075);lug.rotation.x=sign*-.22;lug.rotation.z=sign*sx*.095
   }
-  if(fabric||leather||soft||rubber){
+  if(band.includes('mesh')){
+   box(bracelet,brushed,.9,1.62,.14,0,sign*1.81,-.166,.058);
+   for(let j=0;j<64;j++)box(bracelet,steel,.89,.014,.018,0,sign*(1.04+j*.024),-.09).rotation.z=.05
+  }else if(fabric||leather||soft||rubber){
    box(bracelet,link,.91,1.65,.158,0,sign*1.81,-.166,.072);
    if(leather||soft)for(let j=0;j<14;j++)for(const x of [-.388,.388])box(bracelet,leather?gold:steel,.012,.067,.01,x,sign*(1.12+j*.107),-.083);
    if(fabric){for(let j=0;j<80;j++)box(bracelet,link,.89,.007,.014,0,sign*(1.06+j*.019),-.08);box(bracelet,brushed,.066,1.56,.01,0,sign*1.84,-.07)}
@@ -109,18 +179,24 @@ function build(){
    let y=1.064+.225*j,z=-.147-.017*j*j,w=.93-.026*j;
    const linkGroup=new T.Group();bracelet.add(linkGroup);linkGroup.position.set(0,y*sign,z);linkGroup.rotation.x=-sign*(.06+.105*j);
    for(const sx of [-1,1])box(linkGroup,brushed,.282*w,.225,.17,sx*w*.357,0,0,.035);
-   if(band.includes('Jubilee')||variant===1){for(let k=-1;k<=1;k++)box(linkGroup,steel,.138*w,.221,.182,k*.14*w,sign*(k?.046:0),.014,.035)}
+   if(band.includes('Jubilee')||(variant===1&&v.brand==='Omega')){for(let k=-1;k<=1;k++)box(linkGroup,steel,.138*w,.221,.182,k*.14*w,sign*(k?.046:0),.014,.035)}
    else if(variant===3){for(let k of [-1,1])box(linkGroup,steel,.118*w,.209,.179,k*.154*w,sign*.058,.014,.018);box(linkGroup,brushed,.195*w,.22,.17,0,0,0,.012)}
    else box(linkGroup,steel,.423*w,.224,.177,0,sign*.067,.008,.034)
   }
  }
  const crown=new T.Group();wind.add(crown);crown.position.set(1.041,0,-.035);crown.rotation.y=PI/2;disk(crown,steel,.125,.144,0);
  radial(crown,24,g=>box(g,brushed,.018,.022,.132,0,.126,0,.006));disk(crown,black,.077,.006,.075);disk(crown,gold,.042,.009,.08);
- if(variant===1)for(let sign of [-1,1]){const p=disk(wind,brushed,.09,.168,-.04,1.004,sign*.335);p.rotation.y=PI/2}
+ if(v.chrono||v.pilot)for(let sign of [-1,1]){const p=disk(wind,brushed,.09,.168,-.04,v.pilot?-1.004:1.004,sign*.335);p.rotation.y=PI/2}
  if(!variant)for(let sign of [-1,1])box(body,steel,.198,.13,.211,.975,sign*.175,-.027,.05);
- if(variant===4)for(let sign of [-1,1])box(body,steel,.185,.49,.24,.973*sign,0,-.055,.06);
+ if(v.inner){const p=disk(wind,steel,.108,.19,-.055,-.919,.55);p.rotation.z=PI/3}
+ if(variant===4&&!v.grid)for(let sign of [-1,1])box(body,steel,.185,.49,.24,.973*sign,0,-.055,.06);
  const inner=variant>2?.80:.776;
- if(variant<3){
+ if(variant===5){
+ ring(bezel,steel,inner,1,.128,.186);
+ if(v.fluted||v.notched)radial(bezel,v.notched?48:104,g=>{
+  box(g,brushed,v.notched?.064:.039,.172,.033,0,.895,.254,.004).rotation.y=.44
+ });
+ }else if(variant<3){
  ring(bezel,steel,inner,1.004,.112,.178);ring(bezel,brushed,inner-.007,inner+.024,.033,.233);
  print(bezel,.798,.984,.239,c=>face(c,true));
  if(variant!==1)radial(bezel,104,g=>box(g,brushed,.027,.038,.088,0,1,.174,.006));
@@ -133,19 +209,20 @@ function build(){
  const x=z(Math.sin(a))*(ap?1.076:1.011),y=z(Math.cos(a))*(ap?1.076:.988);
  if(!i)outline.moveTo(x,y);else outline.lineTo(x,y)}
  hole.absarc(0,0,inner,0,tau,false);outline.holes.push(hole);
- mesh(new T.ExtrudeGeometry(outline,{depth:.117,bevelThickness:.016,bevelSize:.016,bevelSegments:4,curveSegments:64}),brushed,bezel,0,0,.133);
+ mesh(new T.ExtrudeGeometry(outline,{depth:.117,bevelThickness:.016,bevelSize:.016,bevelSegments:4,curveSegments:64}),v.darkRim?black:brushed,bezel,0,0,.133);
  ring(bezel,steel,inner-.018,inner+.022,.033,.241);
  if(ap)radial(bezel,8,g=>{g.rotation.z+=PI/8;disk(g,black,.054,.023,.262,0,.943,6);disk(g,steel,.047,.023,.268,0,.943,6);box(g,black,.067,.009,.007,0,.943,.281,.001)})
  }
  const clearGlass=new T.MeshPhysicalMaterial({color:0xb3e8ff,transparent:true,opacity:.089,roughness:.12,depthWrite:false});
  disk(glass,clearGlass,inner-.012,.023,.288);
- if(!variant)box(glass,clearGlass,.193,.128,.062,.475,0,.312,.03);
+ if(v.lens)box(glass,clearGlass,.193,.128,.062,.475,0,.312,.03);
  const r=inner+.01;disk(dial,black,r,.028,.111);print(dial,0,r,.127,face);
  radial(dial,12,(g,i)=>{
-  if((variant===0||variant===2)&&i%3){disk(g,steel,.048,.022,.14,0,r*.81);disk(g,lume,.038,.019,.152,0,r*.81);return}
-  for(const off of (i===0?[-.033,.033]:[0])){
-   box(g,steel,.046,.166,.019,off,r*.8,.138,.006);
-   box(g,lume,.027,.136,.009,off,r*.8,.15,.004)
+  if(numberAt(i)||i===v.date)return;
+  if(!v.square&&(variant===0||variant===2)&&i%3){disk(g,steel,.048,.022,.14,0,r*.81);disk(g,lume,.038,.019,.152,0,r*.81);return}
+  for(const off of (i===0||(v.double&&i%3===0)?[-.033,.033]:[0])){
+   box(g,steel,v.square?.102:.046,v.square?.105:.166,.019,off,r*.8,.138,.006);
+   box(g,lume,v.square?.083:.027,v.square?.082:.136,.009,off,r*.8,.15,.004)
   }
  });
  function hand(angle,len,w,z,mat,tail=.075){
@@ -153,11 +230,12 @@ function build(){
   box(h,mat,w,len+tail,.012,0,(len-tail)/2,z,.004);
   if(w>.03)box(h,lume,w*.54,len*.71,.008,0,len*.54,z+.01,.004);return h
  }
- if(!variant){const gmt=hand(4.1,.618,.021,.16,red);disk(gmt,red,.063,.018,.16,0,.615,3)}
+ if(v.dual){const gmt=hand(4.1,.618,.021,.16,red);disk(gmt,red,.063,.018,.16,0,.615,3)}
  const hour=hand(tau*10.17/12,r*.59,.07,.18,steel);
- if(variant===2)box(hour,lume,.133,.133,.02,0,.38,.194,.003).rotation.z=PI/4;
- if(variant===0)disk(hour,lume,.077,.02,.194,0,.34);hand(tau*10/60,r*.88,.047,.203,steel);
+ if(v.brand==="Tudor"&&v.shape!==5)box(hour,lume,.133,.133,.02,0,.38,.194,.003).rotation.z=PI/4;
+ if(v.brand==="Rolex"&&(variant===0||variant===2))disk(hour,lume,.077,.02,.194,0,.34);hand(tau*10/60,r*.88,.047,.203,steel);
  seconds=hand(PI,r*.91,.013,.224,red,.19);disk(seconds,red,.027,.013,.224,0,-.17);
+ seconds.visible=!v.two;
  disk(hands,steel,.071,.035,.23);disk(hands,red,.035,.037,.24);
  ring(works,brushed,.65,.834,.089,-.05);
  function gear(x,y,r,n,z,mat){
@@ -169,7 +247,7 @@ function build(){
  }
  gear(-.316,.123,.324,48,-.066,gold);gear(.22,.26,.213,32,-.069,brushed);gear(.331,-.246,.282,42,-.073,gold);gear(-.142,-.38,.172,26,-.08,steel);
  radial(works,8,g=>{disk(g,steel,.039,.151,-.066,0,.745);box(g,black,.048,.009,.006,0,.745,-.143)});
- if(variant!==1){const rotor=mesh(new T.RingGeometry(.55,.736,64,1,PI,PI),gold,works,0,0,-.166);
+ if(!v.manual){const rotor=mesh(new T.RingGeometry(.55,.736,64,1,PI,PI),gold,works,0,0,-.166);
  rotor.rotation.z=.48;
  for(const a of [-.68,.68]){const bridge=box(works,brushed,.081,.627,.038,.192*Math.sign(a),-.244,-.169);bridge.rotation.z=a}
  }disk(works,steel,.107,.064,-.186);disk(works,black,.061,.077,-.186);
@@ -190,14 +268,14 @@ function draw(){
 }
 function fallback(){
  // Keep each layer and control usable on devices without WebGL.
- const v=styles[variant],sep=amount/100;
+ const sep=amount/100;
  const groups=[(c)=>{c.save();c.beginPath();c.arc(0,0,1,0,tau);c.arc(0,0,.79,0,tau,true);c.clip();face(c,true);c.restore()},
  c=>{for(const [a,r] of [[-1,.47],[1,.69],[3.2,.73]]){c.save();c.rotate(a);c.strokeStyle=r>.7?v.accent:'white';c.lineWidth=r>.7?.012:.038;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r);c.stroke();c.restore()}},
  c=>{c.beginPath();c.arc(0,0,.809,0,tau);c.clip();c.scale(.81,.81);face(c)},
  c=>{for(const [x,y,r] of [[-.29,0,.38],[.27,.24,.22],[.27,-.3,.29]]){c.beginPath();c.strokeStyle='#e4ba74';c.lineWidth=.08;c.arc(x,y,r,0,tau);c.stroke();c.setLineDash([.026,.05]);c.beginPath();c.arc(x,y,r+.048,0,tau);c.stroke();c.setLineDash([])}},
  c=>{c.strokeStyle=v.metal;c.lineWidth=.19;c.beginPath();c.arc(0,0,.93,0,tau);c.stroke()}];
- groups.push(c=>{c.fillStyle=band.includes('Orange')?'#df7427':band.includes('Leather')?'#72462d':band.includes('rubber')||band.includes('Rubber')?'#151515':band.includes('fabric')||band.includes('touch')?'#193860':'#b6c1c4';for(const sign of [-1,1]){c.save();c.scale(1,sign);c.fillRect(-.24,.38,.48,.61);c.strokeStyle='#334444';c.lineWidth=.008;if(band.toLowerCase().includes('steel'))for(let n=0;n<6;n++)c.strokeRect(-.24,.39+n*.1,.48,.1);c.restore()}},
- c=>{c.fillStyle=v.metal;c.fillRect(.73,-.105,.24,.21);if(variant===1)for(let k of [-1,1])c.fillRect(.7,.33*k,.19,.11)},
+ groups.push(c=>{c.fillStyle=/Taupe/.test(band)?'#a67f65':/blue/i.test(band)?'#163658':/black/i.test(band)?'#15191f':band.includes('Orange')?'#df7427':band.includes('Leather')?'#72462d':band.includes('rubber')||band.includes('Rubber')?'#151515':band.includes('fabric')||band.includes('touch')?'#193860':'#b6c1c4';for(const sign of [-1,1]){c.save();c.scale(1,sign);c.fillRect(-.24,.38,.48,.61);c.strokeStyle='#334444';c.lineWidth=.008;if(band.toLowerCase().includes('steel'))for(let n=0;n<6;n++)c.strokeRect(-.24,.39+n*.1,.48,.1);c.restore()}},
+ c=>{c.fillStyle=v.metal;c.fillRect(.73,-.105,.24,.21);if(v.chrono)for(let k of [-1,1])c.fillRect(.7,.33*k,.19,.11)},
  c=>{c.fillStyle='#89cce239';c.strokeStyle='#cceeff';c.lineWidth=.016;c.beginPath();c.arc(0,0,.81,0,tau);c.fill();c.stroke()});
  host.replaceChildren();const rear=Math.cos(yaw)<0;
  const layers=focus>=0?[focus]:rear?[5,4,3]:[5,4,6,3,2,1,0,7];
@@ -222,9 +300,13 @@ host.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=.18*((e
 return {
  rotate(a){[yaw,pitch,roll]=a;draw()},
  zoom(x){zoom=x;draw()},
- update(index,newBand,f,n,isBack,z){
-  const rebuild=variant!==index||band!==newBand;
-  variant=index;band=newBand;focus=f;amount=n;zoom=z;
+ update(index,newBand,f,n,isBack,z,watch){
+  const rebuild=modelIndex!==index||band!==newBand;
+  modelIndex=index;variant=watch.look.shape;
+  v={...styles[variant],...watch.look,brand:watch.brand};
+  if(watch.look.face&&!v.light)v.edge='#080e13';
+  if(watch.look.ring&&!watch.look.half)v.half=v.ring;
+  band=newBand;focus=f;amount=n;zoom=z;
   yaw=isBack?PI+.13:-.24;pitch=.13+.93*n/100;roll=-.21+.12*n/100;
   if(renderer){if(rebuild)build();resize()}else fallback()
  }
