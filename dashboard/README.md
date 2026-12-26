@@ -54,7 +54,7 @@ In **02 References** I narrowed the comparison to four references. I used 126710
 
 ## 9. Two questions that needed their own dashboards
 
-In **03 Dealers** I compared the share of listings marked sold within 14 days. For the GMT-Master II in December I got 96 of 358 in the wider sample and 93 of 279 in the stricter sample. The groups overlap. I kept them separate and treated a dealer’s status change as a signal, since I don’t know the final selling price.
+In **03 Dealers** I compared the share of listings marked sold within 14 days. For the GMT-Master II in December, 27 eligible dealers marked 96 of 358 new listings sold. The 19 dealers who regularly reported sales accounted for 93 of those sale labels across 279 listings. Tableau calls these two views “Wider sample” and “Stricter sample”. I treated a dealer’s status change as a signal, since I don’t know the final selling price.
 
 In **04 Condition** I used the 2023 archive. With at least 20 listings per condition, 90 of 91 references had a higher unworn median. Only 52 exceeded a 10% gap. I added the sample-size control so I could check whether my conclusion depended on that cutoff.
 

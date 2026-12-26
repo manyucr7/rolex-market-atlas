@@ -166,6 +166,53 @@ function print(p,inside,r,z,draw){
  const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide});
  mesh(new T.RingGeometry(inside,r,144),mat,p,0,0,z)
 }
+// Simulated lume colours are independent of the dial's daytime paint.
+let night=false,keyLight,rimLight;
+const glowColour=()=>v.brand==='Rolex'?'#39d9ff':v.warm?'#b4ff9e':v.brand==='Omega'?'#67e5ff':'#52ffbd';
+function setLighting(){
+ if(!renderer)return;
+ scene.environmentIntensity=night ? .055 : .68;
+ keyLight.color.set(night?0x839bdc:0xfff4df);
+ keyLight.intensity=night ? .28 : 2.05;
+ rimLight.color.set(night?0x649eff:0xc1eeff);
+ rimLight.intensity=night?1.3:3.4;
+ renderer.toneMappingExposure=night ? .78 : 1.12;
+ model.traverse(o=>{
+  const mat=o.material;
+  if(!mat)return;
+  if(mat.userData.lume){
+   mat.emissive.set(glowColour());
+   mat.emissiveIntensity=night?2.25:0;
+  }
+  if(mat.userData.halo)o.visible=night;
+  if(mat.isMeshBasicMaterial&&mat.map&&!mat.userData.halo)mat.color.set(night?0x344362:0xffffff);
+ });
+}
+// Attach spill to each inlay so the glow follows the part in exploded view.
+function addHalos(lume){
+ lume.userData.lume=true;
+ const texture=new T.CanvasTexture(canvas(96,c=>{
+  const g=c.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,'rgba(255,255,255,.75)');
+  g.addColorStop(.36,'rgba(255,255,255,.28)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2)
+ }));
+ const glow=new T.MeshBasicMaterial({map:texture,color:glowColour(),transparent:true,opacity:.7,
+   blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+ glow.userData.halo=true;
+ const inlays=[];
+ model.traverse(o=>{if(o.material===lume)inlays.push(o)});
+ for(const o of inlays){
+  const bounds=new T.Box3().setFromBufferAttribute(o.geometry.attributes.position);
+  const size=bounds.getSize(new T.Vector3());
+  const circle=o.geometry.type==='CylinderGeometry';
+  const halo=mesh(new T.PlaneGeometry(size.x+.16,(circle?size.z:size.y)+.16),glow,o.parent);
+  halo.position.copy(o.position);halo.position.z+=(circle?size.y:size.z)*.5+.002;
+  halo.rotation.z=o.rotation.z;
+ }
+}
+
 function build(){
  if(model){model.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});scene.remove(model)}
  model=new T.Group();scene.add(model);
@@ -214,6 +261,7 @@ function build(){
  }else if(variant<3){
  ring(bezel,steel,inner,1.004,.112,.178);ring(bezel,brushed,inner-.007,inner+.024,.033,.233);
  print(bezel,.798,.984,.239,c=>face(c,true));
+ if(variant===2&&!v.sixty)disk(bezel,lume,.023,.014,.248,0,.897);
  if(variant!==1)radial(bezel,104,g=>box(g,brushed,.027,.038,.088,0,1,.174,.006));
  ring(bezel,steel,.983,1,.022,.235)
  }else{
@@ -266,6 +314,7 @@ function build(){
  rotor.rotation.z=.48;
  for(const a of [-.68,.68]){const bridge=box(works,brushed,.081,.627,.038,.192*Math.sign(a),-.244,-.169);bridge.rotation.z=a}
  }disk(works,steel,.107,.064,-.186);disk(works,black,.061,.077,-.186);
+ addHalos(lume);setLighting();
 }
 function resize(){
  if(!host.clientWidth||!host.clientHeight)return;const aspect=host.clientWidth/host.clientHeight;
@@ -284,9 +333,19 @@ function draw(){
 function fallback(){
  // Keep each layer and control usable on devices without WebGL.
  const sep=amount/100;
+ function nightMarkers(c){
+  c.fillStyle=glowColour();c.shadowColor=glowColour();c.shadowBlur=15;
+  for(let i=0;i<12;i++){
+   if(numberAt(i)||(i===v.date&&v.date)||(i===0&&v.day))continue;
+   c.save();c.rotate(i*tau/12);
+   if(i%3&&!v.square&&(variant===0||variant===2)){c.beginPath();c.arc(0,-.81,.043,0,tau);c.fill()}
+   else c.fillRect(-.024,-.878,.048,.136);
+   c.restore()
+  }
+ }
  const groups=[(c)=>{c.save();c.beginPath();c.arc(0,0,1,0,tau);c.arc(0,0,.79,0,tau,true);c.clip();face(c,true);c.restore()},
- c=>{for(const [a,r] of [[-1,.47],[1,.69],[3.2,.73]]){c.save();c.rotate(a);c.strokeStyle=r>.7?v.accent:'white';c.lineWidth=r>.7?.012:.038;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r);c.stroke();c.restore()}},
- c=>{c.beginPath();c.arc(0,0,.809,0,tau);c.clip();c.scale(.81,.81);face(c)},
+ c=>{for(const [a,r] of [[-1,.47],[1,.69],[3.2,.73]]){c.save();c.rotate(a);c.strokeStyle=night?(r>.7?'#607998':glowColour()):r>.7?v.accent:'white';if(night&&r<.7){c.shadowColor=glowColour();c.shadowBlur=12}c.lineWidth=r>.7?.012:.038;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r);c.stroke();c.restore()}},
+ c=>{c.beginPath();c.arc(0,0,.809,0,tau);c.clip();c.scale(.81,.81);face(c);if(night){c.fillStyle="#030c21dd";c.fillRect(-1,-1,2,2);nightMarkers(c)}},
  c=>{for(const [x,y,r] of [[-.29,0,.38],[.27,.24,.22],[.27,-.3,.29]]){c.beginPath();c.strokeStyle='#e4ba74';c.lineWidth=.08;c.arc(x,y,r,0,tau);c.stroke();c.setLineDash([.026,.05]);c.beginPath();c.arc(x,y,r+.048,0,tau);c.stroke();c.setLineDash([])}},
  c=>{c.strokeStyle=v.metal;c.lineWidth=.19;c.beginPath();c.arc(0,0,.93,0,tau);c.stroke()}];
  groups.push(c=>{c.fillStyle=/Taupe/.test(band)?'#a67f65':/blue/i.test(band)?'#163658':/black/i.test(band)?'#15191f':band.includes('Orange')?'#df7427':band.includes('Leather')?'#72462d':/rubber|composite/i.test(band)?'#151515':band.includes('fabric')||band.includes('touch')?'#193860':'#b6c1c4';for(const sign of [-1,1]){c.save();c.scale(1,sign);c.fillRect(-.24,.38,.48,.61);c.strokeStyle='#334444';c.lineWidth=.008;if(band.toLowerCase().includes('steel'))for(let n=0;n<6;n++)c.strokeRect(-.24,.39+n*.1,.48,.1);c.restore()}},
@@ -294,7 +353,7 @@ function fallback(){
  c=>{c.fillStyle='#89cce239';c.strokeStyle='#cceeff';c.lineWidth=.016;c.beginPath();c.arc(0,0,.81,0,tau);c.fill();c.stroke()});
  host.replaceChildren();const rear=Math.cos(yaw)<0;
  const layers=focus>=0?[focus]:rear?[5,4,3]:[5,4,6,3,2,1,0,7];
- for(const i of layers){const c=canvas(640,groups[i]);c.style.cssText=`position:absolute;top:50%;left:50%;height:${(i===5?90:46)*zoom}%;width:auto;transform:translate(-50%,-50%) translateY(${([2,1,0,-1,-2,-1,-2,3][i])*sep*24}%) scaleY(${1-.51*sep}) rotate(${roll+yaw*.4}rad)`;host.append(c)}
+ for(const i of layers){const c=canvas(640,groups[i]);c.style.cssText=`position:absolute;top:50%;left:50%;height:${(i===5?90:46)*zoom}%;width:auto;transform:translate(-50%,-50%) translateY(${([2,1,0,-1,-2,-1,-2,3][i])*sep*24}%) scaleY(${1-.51*sep}) rotate(${roll+yaw*.4}rad)`;if(night&&i!==1&&i!==2)c.style.filter="brightness(.33) sepia(.35) hue-rotate(165deg)";host.append(c)}
  $('.art .tag').textContent='2D COMPATIBILITY VIEW'
 }
 try{
@@ -302,8 +361,8 @@ try{
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;host.append(renderer.domElement);
  scene=new T.Scene();camera=new T.OrthographicCamera(-2,2,2,-2,.1,50);camera.position.z=10;
  const gen=new T.PMREMGenerator(renderer),env=new RoomEnvironment();scene.environment=gen.fromScene(env,.02).texture;env.dispose();gen.dispose();
- const key=new T.DirectionalLight(0xfff4df,2.2);key.position.set(-3,5,4);scene.add(key);
- const rim=new T.DirectionalLight(0xc1eeff,3.4);rim.position.set(4,-2,-3);scene.add(rim);
+ keyLight=new T.DirectionalLight(0xfff4df,2.2);keyLight.position.set(-3,5,4);scene.add(keyLight);
+ rimLight=new T.DirectionalLight(0xc1eeff,3.4);rimLight.position.set(4,-2,-3);scene.add(rimLight);
  build();resize();new ResizeObserver(resize).observe(host);
  if(!reduced)setInterval(()=>{if(!document.hidden&&host.clientWidth&&host.getBoundingClientRect().bottom>0&&host.getBoundingClientRect().top<innerHeight)draw()},1000)
 }catch(err){renderer=null;fallback()}
@@ -313,6 +372,7 @@ host.onlostpointercapture=host.onpointerup=()=>drag=null;
 host.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=.18*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));pitch+=.18*((e.key==='ArrowDown')-(e.key==='ArrowUp'));draw();linkAngles([yaw,pitch,roll])}};
 
 return {
+ lighting(isNight){night=isNight;setLighting();draw()},
  rotate(a){[yaw,pitch,roll]=a;draw()},
  zoom(x){zoom=x;draw()},
  update(index,newBand,f,n,isBack,z,watch){

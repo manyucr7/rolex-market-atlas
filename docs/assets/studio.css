@@ -48,3 +48,24 @@
 #records7 button{padding:5px 9px;font-size:13px;margin:2px}#records7 td:nth-child(6){white-space:nowrap}
 #catalogue #find{width:260px}summary{cursor:pointer;font-weight:600}
 @media(max-width:800px){.shortlist{flex-wrap:nowrap;overflow:auto;padding-bottom:8px}.shortlist>*{white-space:nowrap}.double .links7 a{font-size:12px}.double .id7 h2{font-size:17px}}
+
+.bench .art{background:radial-gradient(ellipse at 48% 45%,#e4eae5 0%,#9cafa9 57%,#657e7e 100%)}
+.bench .art.night{background:radial-gradient(ellipse at 50% 45%,#11273f 0%,#061124 50%,#02060f 90%)}
+.bench .art .tag{right:14px;bottom:14px;background:#0c2229cf;color:#fffaf0;border-color:transparent}
+.bench .night .tag{background:#14243688;color:#b9d7ef;border-color:#8fc7ff29}
+.lighting{position:absolute;left:15px;top:15px;z-index:2;display:flex;gap:3px;border:1px solid #ffffff50;border-radius:30px;padding:4px;background:#0a2027e8;box-shadow:0 3px 10px #04152520}
+.lighting button{width:40px;height:40px;padding:0;border:0;border-radius:50%;color:#f6f8f6}
+.lighting svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.lighting .moon[aria-pressed=true],.lighting .moon:hover{background:#b4e1ff;color:#10243b}
+.lighting .sun[aria-pressed=true],.lighting .sun:hover{background:#f4d491;color:#192527}
+.night .lighting{background:#061422;border-color:#d3eaff47}
+.lighting button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+@media(max-width:800px){
+ .lighting{top:9px;left:9px;padding:3px}
+ .bench .art .tag{right:8px;bottom:8px;font-size:9px}
+ .double .lighting{top:6px;left:5px;gap:1px}
+ .double .lighting button{width:33px;height:33px}
+ .double .lighting svg{width:18px;height:18px}
+ .double .art{padding-top:38px}
+ .double .art .watch{top:36px}
+}

@@ -63,12 +63,20 @@ const initial=(key,fallback)=>indexOfCode(params.get(key))<0?indexOfCode(fallbac
 const slots=[initial('ref','126610LV'),initial('compare','116610LV')],bands=[0,0],viewers=[];
 let dual=indexOfCode(params.get('compare'))>=0,focus=-1,back=false,amount=0,zoom=1;
 if(!dual&&slots[0]===slots[1])slots[1]=indexOfCode('126610LV');
+function lightSwitch(i){
+ return `<div class="lighting" role="group" aria-label="Watch ${i+1} lighting">
+ <button type="button" class="sun" title="Daylight" aria-label="Daylight for watch ${i+1}" aria-pressed="true">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+ <button type="button" class="moon" title="Night lighting" aria-label="Night lighting for watch ${i+1}" aria-pressed="false">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.1Z"/></svg></button>
+ </div>`;
+}
 const controls=`<div class="deck"><div class="pieces"><button data-part="-1" aria-pressed="true">Whole watch</button>${parts.map((p,i)=>`<button data-part="${i}">${p}</button>`).join('')}</div>
 <div class="tools7"><button id="explode">Exploded view</button><label>Separate <input type="range" id="sep" min="0" max="100" value="0"></label><button id="rear">Case back</button><label>Zoom <input type="range" id="zoom" min="70" max="210" value="100"></label><button id="reset7">Reset view</button><label id="syncBox" hidden><input type="checkbox" id="sync" checked> Link rotation</label></div></div>`;
 $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><div><div class="cap">05 / Watch studio</div><h1>Five brands, <i>side by side.</i></h1></div><div class="switch"><button aria-pressed="true" id="one">Single</button><button aria-pressed="false" id="two">Compare</button></div></div>
-<p class="preface">${watches.length} references. Drag to rotate, change the band or isolate a component. The dials, brand marks and movements are simplified illustrations.</p>
+<p class="preface">${watches.length} references. Drag to rotate, change the band or isolate a component. Switch between daylight and night to see the glow of the hands and markers.</p>
 <div class="shortlist" role="group" aria-label="Popular watches for the first slot">${favourites.map(([c,name])=>`<button data-ref="${c}">${name}</button>`).join('')}<a href="#catalogue">Search all ↓</a></div>
-<div id="benches">${slots.map((v,i)=>`<article id="bench${i}" class="bench" ${i?'hidden':''}><div class="art"><div class="watch" tabindex="0" aria-label="Rotate watch ${i+1} with arrow keys"></div><span class="tag">3D STUDY &nbsp; / &nbsp; DRAG TO ROTATE</span></div><div class="readout"><label>${i?'B':'A'} · Brand<select class="brandPick" aria-label="Brand ${i+1}">${brands.map(b=>`<option>${b}</option>`).join('')}</select></label>
+<div id="benches">${slots.map((v,i)=>`<article id="bench${i}" class="bench" ${i?'hidden':''}><div class="art">${lightSwitch(i)}<div class="watch" tabindex="0" aria-label="Rotate watch ${i+1} with arrow keys"></div><span class="tag">3D STUDY &nbsp; / &nbsp; DRAG TO ROTATE</span></div><div class="readout"><label>${i?'B':'A'} · Brand<select class="brandPick" aria-label="Brand ${i+1}">${brands.map(b=>`<option>${b}</option>`).join('')}</select></label>
 <label>Model family<select class="familyPick" aria-label="Model family ${i+1}"></select></label>
 <label>Reference · nickname<select class="pick" aria-label="Reference ${i+1}"></select></label>
 <label class="strapChoice">Band style<select class="band7" aria-label="Band ${i+1}"></select></label>
@@ -76,7 +84,7 @@ $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><
 <div class="links7"><a class="listing" target="_blank" rel="noopener noreferrer">Search Chrono24 ↗</a><a class="library7" hidden>Compare markets ↗</a><a class="source7" target="_blank" rel="noopener noreferrer">Reference notes ↗</a></div></div></article>`).join('')}</div>
 ${controls}</div></section>
 <section class="wrap plate"><div class="overline">On the bench</div><h2 id="sectionHeading">Watch anatomy</h2><p id="compareNote"></p><div class="scroll" id="specs"></div>
-<p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
+<p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. Dials, brand marks and movements are simplified illustrations. The night glow is simulated and may differ from the actual watch. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
 <section id="mixStudy" class="band"></section><div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. A dash means there’s no exact archive match.</p>
 <div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Hulk, Black Bay, 126610LV…" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
 <div class="scroll"><table><thead><tr><th>Brand</th><th>Model or nickname</th><th>Reference</th><th>Listings</th><th>Median ask</th><th>Studio</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
@@ -164,6 +172,14 @@ function showWatch(i,code){
 }
 all('[data-ref]').forEach(button=>button.onclick=()=>showWatch(0,button.dataset.ref));
 all('.bench').forEach((el,i)=>{
+ const day=el.querySelector('.sun'),night=el.querySelector('.moon');
+ function illuminate(dark){
+  day.setAttribute('aria-pressed',!dark);night.setAttribute('aria-pressed',dark);
+  el.querySelector('.art').classList.toggle('night',dark);
+  viewers[i].lighting(dark);
+ }
+ day.onclick=()=>illuminate(false);
+ night.onclick=()=>illuminate(true);
  el.querySelector('.brandPick').onchange=e=>choose(i,ordered.find(w=>w.brand===e.target.value).code);
  el.querySelector('.familyPick').onchange=e=>choose(i,references(watches[slots[i]].brand,e.target.value)[0].code);
  el.querySelector('.pick').onchange=e=>choose(i,e.target.value);

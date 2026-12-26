@@ -62,3 +62,15 @@ class InsightsTests(unittest.TestCase):
                     self.assertEqual(n, scores[name]['n'])
                     avg = sum(r[column]*r['n'] for r in groups)/n
                     self.assertAlmostEqual(avg, scores[name]['MAE'], delta=.01)
+
+    def test_dealer_counts_and_coverage(self):
+        coverage = asset('dealer-coverage.js')
+        for row in asset('data.js')['Dealers']:
+            counts = coverage[row['Snapshot']]['counts']
+            n = counts[row['Family']]
+            self.assertTrue(0 < n['stricter'] <= n['wider'] <= counts['All models']['wider'])
+            self.assertLessEqual(n['stricter'], counts['All models']['stricter'])
+            self.assertGreaterEqual(row['WideN']-row['StrictN'], row['WideSold']-row['StrictSold'])
+            self.assertGreaterEqual(row['WideSold'], row['StrictSold'])
+        self.assertEqual(coverage['13 Dec 2026']['counts']['GMT-Master II'], {'wider':27,'stricter':19})
+        self.assertEqual(coverage['10 Nov 2026']['counts']['GMT-Master II'], {'wider':13,'stricter':9})

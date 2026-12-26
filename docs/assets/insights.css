@@ -52,3 +52,26 @@
 }
 .estimator{width:fit-content;margin:0 0 18px}
 #accuracy table tbody tr:first-child td{background:transparent;color:inherit;font-weight:400}
+
+.ownership{margin-top:18px;font-size:13px;color:#ceddd7}
+.ownership summary,.dealersGuide summary{cursor:pointer;font-weight:600}
+.ownership p{max-width:90ch;margin:12px 0 0}
+.dealerKeys{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.dealerKeys h3{display:flex;align-items:center;gap:5px}
+.dealersGuide details{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.dealersGuide summary{color:var(--teal);font-size:14px}
+.dealersGuide details p{max-width:94ch}
+.dealerPair .num{color:var(--teal)}
+.dealerPair .bar{grid-template-columns:34% minmax(0,1fr) 70px;padding:6px 5px}
+.dealerPair .bar .num{line-height:1.45}
+.dealerPair .bar .num span{display:block;color:var(--amber)}
+.dealerAxis{display:flex;justify-content:space-between;margin:9px 82px 0 calc(34% + 9px);color:var(--muted);font:11px var(--mono)}
+.dealerPair .legend{font-size:13px}.dealerPair #family p{margin:22px 0 5px}
+.dealerPair #family .big{font-size:38px}
+@media(max-width:700px){
+ .dealerKeys{grid-template-columns:minmax(0,1fr);gap:17px}
+ .dealerKeys h3{font-size:22px}
+ .dealerPair .bar{grid-template-columns:32% minmax(0,1fr) 56px}
+ .dealerAxis{margin:8px 68px 0 calc(32% + 9px)}
+ .dealerPair .legend{gap:5px 12px}
+}

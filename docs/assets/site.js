@@ -187,18 +187,50 @@ function references(){
 }
 
 function activity(){
- main.innerHTML=intro('03 / Dealer activity','A sale signal, <i>two samples.</i>','Compare the share of new listings marked sold within 14 days. The two dealer groups overlap. Add neither the counts nor the rates together.');
- mount('Dealer comparison','Select a family to see the counts behind its rate.',dateField(),()=>{
- const rows=data.Dealers.filter(t=>t.Snapshot===$('#when').value).sort((a,b)=>b.WideRate-a.WideRate);
- const changes=rows.map(t=>t.StrictRate-t.WideRate);
- const largest=rows[changes.map(Math.abs).indexOf(Math.max(...changes.map(Math.abs)))];
- $('#result').innerHTML=`<div class="takeaway"><div class="overline">Dealer selection · ${rows[0].Snapshot}</div><h3>${changes.filter(v=>v>0).length} of ${rows.length} families have a higher rate in the stricter sample</h3><p>The largest shift is in ${largest.Family} (${(100*Math.abs(largest.StrictRate-largest.WideRate)).toFixed(2)} percentage points). Keep the dealer definition fixed when comparing families. The samples overlap, so the difference alone cannot establish faster sales.</p></div><div class="pair"><div class="panel"><h3>Marked sold within 14 days</h3><p class="legend"><span>Wider sample</span><span>Stricter sample</span></p><div class="small">0% to 60% · Each line joins a family’s two rates.</div><div class="bars">${rows.map(t=>{const l=t.WideRate/0.6*100,h=t.StrictRate/0.6*100;return `<button class="bar" aria-pressed="false"><span>${t.Family}</span><span class="linkline"><i style="left:${Math.min(l,h)}%;width:${Math.abs(h-l)}%"></i><b style="left:${l}%"></b><b style="left:${h}%"></b></span><span class="num">${pct(t.WideRate)}<br>${pct(t.StrictRate)}</span></button>`}).join('')}</div></div><div id="family" class="panel" aria-live="polite"></div></div>
- <div class="panel"><h3>How old is the active stock?</h3><p>Active inventory is a separate sample. Days measure how long a watch has been advertised so far. This cannot tell us how long a sale will take.</p>${table(['Family','Median age','Active listings','Wider rate','Stricter rate'],[...rows].sort((a,b)=>b.Days-a.Days).map(t=>[t.Family,t.Days+' days',t.ActiveN,pct(t.WideRate),pct(t.StrictRate)]))}</div>`;
- function choose(i){const t=rows[i],delta=(t.StrictRate-t.WideRate)*100;
- markBars(i);$('#family').innerHTML=`<span class="overline">Selected family</span><h2>${t.Family}</h2><p>Wider sample</p><div class="big negative">${pct(t.WideRate)}</div>${t.WideSold} of ${t.WideN} listings<p>Stricter sample</p><div class="big positive">${pct(t.StrictRate)}</div>${t.StrictSold} of ${t.StrictN} listings<div class="note">The stricter rate is ${Math.abs(delta).toFixed(2)} percentage points ${delta<0?'lower':delta===0?'different':'higher'}. Changing the dealer sample can change the result even for the same model.</div><p>For ${t.Family}, the separate active sample contains ${t.ActiveN} listings with a median age of ${t.Days} days. A “sold” label cannot confirm a transaction or its price.</p>`}
- $$('.bar').forEach((b,i)=>b.onclick=()=>choose(i));choose(rows.findIndex(t=>t.Family==='GMT-Master II'))
+ main.innerHTML=intro('03 / Dealer activity','Which watches get marked <i>sold?</i>','A dealer is a business that lists watches for sale, including certified pre-owned sellers. For each Rolex family, I checked how many new listings dealers marked sold or out of stock within 14 days.');
+ let selected='GMT-Master II';
+ mount('How dealers report sales','A listing that simply disappears doesn’t count as sold.',dateField(),()=>{
+ const day=$('#when').value,coverage=dealerCoverage[day];
+ const rows=data.Dealers.filter(t=>t.Snapshot===day).sort((a,b)=>b.WideRate-a.WideRate);
+ const counts=coverage.counts['All models'];
+ const top=rows[0],leading=rows.reduce((a,b)=>a.StrictRate>b.StrictRate?a:b);
+ const insight=leading===top?`${top.Family} leads both comparisons.`:`${top.Family} leads across all eligible dealers. ${leading.Family} leads among regular reporters.`;
+ const source='https://github.com/timepiecehunter/used-rolex-prices/tree/a0721b27f9f8c6a45bed5bbcda3a1460c5884eee';
+ $('#result').innerHTML=`<div class="panel dealersGuide">
+ <div class="dealerKeys"><div><h3><span class="dot"></span>All eligible dealers</h3><p>I counted new listings from ${counts.wider} dealers that Timepiece Hunter tracks. A dealer can mark a watch sold or simply take it off the website. Only a sold or out-of-stock label counts here.</p></div>
+ <div><h3><span class="dot amber"></span>Regular reporters</h3><p>I then kept just ${counts.stricter} of those ${counts.wider} dealers. They marked at least as many new listings sold as they took down without explanation. How much does the rate change when I count only their listings?</p></div></div>
+ <details><summary>Which sellers and listings qualify?</summary>
+ <p>The study excludes marketplaces. Each eligible dealer had marked at least 10 listings sold since tracking began. It excludes dealers where more than 30% of listings flagged sold or removed later reappeared.</p>
+ <p>Regular reporters also marked at least three new listings sold. The rule applies across their new listings, so a dealer can qualify even if a particular Rolex family has few sale labels.</p>
+ <p>For this snapshot, Timepiece Hunter first saw the new listings between ${coverage.start} and ${coverage.end}. Each had a full 14 days of follow-up. The chart includes families with at least 50 new listings across eligible dealers. Dealer counts vary by family. <a href="${source}">Study notes ↗</a></p></details></div>
+ <div class="pair dealerPair"><div class="panel"><h3>Share marked sold in 14 days</h3><p>Select a watch family to see the dealers and listings behind each rate.</p>
+ <p class="legend"><span>All eligible dealers</span><span>Regular reporters</span></p>
+ <div class="bars">${rows.map(t=>{
+  const l=t.WideRate/0.6*100,h=t.StrictRate/0.6*100;
+  return `<button class="bar" aria-label="${t.Family}, all eligible dealers ${pct(t.WideRate)}, regular reporters ${pct(t.StrictRate)}" aria-pressed="false"><span>${t.Family}</span><span class="linkline"><i style="left:${Math.min(l,h)}%;width:${Math.abs(h-l)}%"></i><b style="left:${l}%"></b><b style="left:${h}%"></b></span><span class="num">${pct(t.WideRate)}<span>${pct(t.StrictRate)}</span></span></button>`}).join('')}</div>
+ <div class="dealerAxis"><span>0%</span><span>30%</span><span>60%</span></div>
+ </div><div id="family" class="panel" aria-live="polite"></div></div>
+ <div class="takeaway"><div class="overline">Across ${rows.length} watch families · ${day}</div><h3>${insight}</h3>
+ <p>Regular reporters show a higher rate for ${rows.filter(t=>t.StrictRate>t.WideRate).length} of ${rows.length} families. This may reflect how often dealers update their listings, how quickly they sell, or both. A sale label can include a reservation. It doesn’t confirm a purchase or the price paid.</p></div>
+ <div class="panel"><h3>How long has the current stock been listed?</h3><p>This separate count covers watches still advertised on ${day}. Age measures days on the market so far. It can’t tell us how long a sale will take.</p>${table(['Family','Median age','Active listings','All eligible dealers · 14 days','Regular reporters · 14 days'],[...rows].sort((a,b)=>b.Days-a.Days).map(t=>[t.Family,t.Days+' days',t.ActiveN,pct(t.WideRate),pct(t.StrictRate)]))}</div>`;
+ function choose(i){
+  const t=rows[i],delta=(t.StrictRate-t.WideRate)*100,n=coverage.counts[t.Family];
+  selected=t.Family;
+  markBars(i);
+  $('#family').innerHTML=`<div class="overline">Reading the numbers · ${day}</div><h2>${t.Family}</h2>
+  <p><span class="dot"></span>All ${n.wider} eligible dealers listing this family</p><div class="big negative">${pct(t.WideRate)}</div><b>${t.WideSold} of ${t.WideN}</b> new listings marked sold
+  <p><span class="dot amber"></span>Only the ${n.stricter} regular reporters among them</p><div class="big positive">${pct(t.StrictRate)}</div><b>${t.StrictSold} of ${t.StrictN}</b> new listings marked sold
+  <div class="note"><b>Why does the rate change?</b><br>The second view leaves out ${t.WideN-t.StrictN} listings, of which ${t.WideSold-t.StrictSold} were marked sold. That makes the rate ${Math.abs(delta).toFixed(2)} percentage points ${delta<0?'lower':'higher'}. The ${t.StrictN} listings are already included in the first count.</div>
+  <p>Separately, ${t.ActiveN.toLocaleString('en-US')} active listings had a median age of ${t.Days} days.</p>`
+ }
+ $$('.bar').forEach((b,i)=>b.onclick=()=>choose(i));
+ const current=rows.findIndex(t=>t.Family===selected);
+ choose(current<0?rows.findIndex(t=>t.Family==='GMT-Master II'):current);
  });
+ const reset=$('#reset').onclick;
+ $('#reset').onclick=()=>{selected='GMT-Master II';reset()};
 }
+
 function exact(n,k){let term=2**-n,sum=term;for(let j=1;j<=Math.min(k,n-k);j++){term*=(n-j+1)/j;sum+=term}return Math.min(1,2*sum)}
 function condition(){
  main.innerHTML=intro('04 / Historical study · 2023 release','What is <i>unworn</i> worth?','Choose a sample size, then move the pricing threshold. Each code gets one vote, whether it has 20 or 200 listings per condition.');

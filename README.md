@@ -76,3 +76,9 @@ I ran a separate weekly forecast comparison on five watches over nine weeks. Wit
 - I filtered the [SoldSignal weekly archive](https://www.kaggle.com/datasets/malekoweis/soldsignal-weekly-resale-price-index), version 12, to dated watch observations and renamed fields for the [weekly analysis](https://manyucr7.github.io/rolex-market-atlas/price-lab.html#weekly).
 
 Timepiece Hunter and [SoldSignal](https://www.aiplannermail.com/free-resale-price-api/) are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This is my independent research. I have no affiliation with the featured brands.
+
+---
+
+**© 2026 Abhimanyu Lakra. All rights reserved.**
+
+I created this project as part of my independent research into the luxury watch market. Unless otherwise stated, reuse or redistribution of my original code, visualisations and written analysis requires permission. Third-party datasets, libraries and trademarks remain subject to their respective licences and ownership.

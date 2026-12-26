@@ -18,7 +18,7 @@ const context=vm.createContext({
  history:{replaceState(a,b,url){context.location=url}},
  document:{querySelector:node,querySelectorAll:s=>s==='.bench'?panels:[],createElement:node},
  Option:class{constructor(text,value){Object.assign(this,{text,value})}},
- makeWatch:()=>({update(index,band,focus,amount,back,zoom,w){assert.ok(w.bands.includes(band))}})
+ makeWatch:panel=>({lighting(dark){panel.night=dark},update(index,band,focus,amount,back,zoom,w){assert.ok(w.bands.includes(band))}})
 });
 context.window=context;
 for(const asset of ['catalog','editions','models','mix','markets-data','studio']){
@@ -32,6 +32,13 @@ assert.equal(records.length,context.catalog.length+watches.filter(w=>!w.stats).l
 assert.equal(node('#bench0.pick').value,'126610LV');
 node('#two').onclick();
 assert.equal(node('#bench1.pick').value,'116610LV');
+node('#bench0.moon').onclick();
+assert.equal(panels[0].night,true);
+assert.ok(!panels[1].night);
+node('#bench1.moon').onclick();
+node('#bench0.sun').onclick();
+assert.equal(panels[0].night,false);
+assert.equal(panels[1].night,true);
 const choose=(id,value)=>node(id).onchange({target:{value}});
 for(const panel of ['#bench0','#bench1']){
  const visited=new Set();
