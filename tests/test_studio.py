@@ -9,7 +9,7 @@ from src.studio_catalog import FEATURED
 
 
 class StudioTests(unittest.TestCase):
-    def test_selector_models_match_comparison_data(self):
+    def test_original_archive_models_match_comparison_data(self):
         assets = DOCS / 'assets'
         catalog = json.loads((assets/'catalog.js').read_text().removeprefix(
             'window.catalog=').strip().removesuffix(';'))
@@ -29,4 +29,5 @@ class StudioTests(unittest.TestCase):
         rendered = primary + [(names[b], c) for b, c in additional]
         self.assertEqual(Counter(rendered), Counter(keys))
         html = (DOCS/'studio.html').read_text()
+        self.assertLess(html.index('editions.js'), html.index('models.js'))
         self.assertLess(html.index('models.js'), html.index('studio.js'))

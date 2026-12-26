@@ -1,8 +1,9 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 $('#menu').onclick=e=>e.currentTarget.setAttribute('aria-expanded',$('nav').classList.toggle('open'));
+const libraryCodes=new Set(['116500LN','124060','126710BLNR','126710BLRO']);
 const parts=['Bezel','Hands','Dial','Movement','Case','Band','Crown & pushers','Crystal'];
 const watches=[
- ['Rolex','GMT-Master II','126710BLRO','Follow the arrow hand around the 24-hour ring to read a second time zone. The red and blue halves make it easy to spot day and night.',
+ ['Rolex','GMT-Master II · Pepsi','126710BLRO','Follow the arrow hand around the 24-hour ring to read a second time zone. The red and blue halves make it easy to spot day and night.',
  ['Jubilee · steel','Oyster · steel'],['24-hour scale · red and blue','Four hands including a 24-hour arrow','Black · date at three','3285 · automatic · dual time','Oystersteel · round','Oyster or Jubilee','Crown with guards','Sapphire · date magnifier'],
  'https://assets.rolex.com/api/brochure/en-us/gmt-master-ii/m126710blro-0001.pdf','https://monochrome-watches.com/rolex-gmt-master-ii-126710blnr-126710blro-oyster-bracelet-option-2021-price/'],
  ['Omega','Speedmaster Moonwatch','310.30.42.50.01.002','Look at the three smaller dials. The central chronograph hand and the tachymeter scale turn elapsed time over a known distance into average speed.',
@@ -26,44 +27,80 @@ for(const w of window.studioExtras){
  w.stats=catalog.find(r=>r[0]===w.brand&&r[1]===w.code);
  watches.push(w);
 }
+// The original archive studies use the reported diameter. Later editions carry nominal sizes.
+const legacyFamily={
+ '126710BLRO':'GMT-Master II','79030B':'Black Bay 58','16610':'Submariner','126334':'Datejust',
+ '124300':'Oyster Perpetual','116500LN':'Daytona','25407N':'Pelagos','79250BA':'Black Bay',
+ '210.90.42.20.01.001':'Seamaster Diver 300M'
+};
+for(const w of watches){
+ if(w.code==='210.90.42.20.01.001'){w.set='nttd';w.title='No Time To Die · 007'}
+ if(w.code==='116500LN')w.title='Daytona · Panda 2016';
+ if(w.code==='16610')w.title='Submariner Date · aluminium';
+ if(w.code==='79030B')w.title='Black Bay 58 · Navy';
+ w.family??=legacyFamily[w.code]||['Royal Oak Offshore','Royal Oak','Speedmaster'].find(f=>w.title.startsWith(f))||w.title;
+}
 const brands=[...new Set(watches.map(w=>w.brand))];
+const favourites=[
+ ['126610LV','Starbucks'],['116610LV','Hulk'],['126710BLRO','Pepsi'],['126710BLNR','Batman'],
+ ['M7939G1A0NRU-0003','Black Bay 58 GMT'],['310.30.42.50.01.002','Moonwatch'],
+ ['310.32.42.50.02.001','Silver Snoopy'],['210.90.42.20.01.001','007'],
+ ['15500ST.OO.1220ST.01','Royal Oak'],['5711/1A-010','Nautilus']
+];
+function indexOfCode(code){return watches.findIndex(w=>w.code===code)}
+const ordered=[...new Set([...favourites.map(([code])=>watches[indexOfCode(code)]),...watches.filter(w=>w.mm),...watches])];
+const families=brand=>[...new Set(ordered.filter(w=>w.brand===brand).map(w=>w.family))];
+const references=(brand,family)=>ordered.filter(w=>w.brand===brand&&w.family===family);
+const peers=w=>w.set?ordered.filter(item=>item.set===w.set):[];
 function listings(brand,code){
  const url=new URL('https://www.chrono24.com/search/index.htm');
  url.searchParams.set('query',brand+' '+code);
  return url.href;
 }
 const usd=p=>p==null?'Under 10 rows':p.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-const slots=[0,1], bands=[0,0], viewers=[];let dual=false,focus=-1,back=false,amount=0,zoom=1;
+const params=new URLSearchParams(location.search);
+const initial=(key,fallback)=>indexOfCode(params.get(key))<0?indexOfCode(fallback):indexOfCode(params.get(key));
+const slots=[initial('ref','126610LV'),initial('compare','116610LV')],bands=[0,0],viewers=[];
+let dual=indexOfCode(params.get('compare'))>=0,focus=-1,back=false,amount=0,zoom=1;
+if(!dual&&slots[0]===slots[1])slots[1]=indexOfCode('126610LV');
 const controls=`<div class="deck"><div class="pieces"><button data-part="-1" aria-pressed="true">Whole watch</button>${parts.map((p,i)=>`<button data-part="${i}">${p}</button>`).join('')}</div>
 <div class="tools7"><button id="explode">Exploded view</button><label>Separate <input type="range" id="sep" min="0" max="100" value="0"></label><button id="rear">Case back</button><label>Zoom <input type="range" id="zoom" min="70" max="210" value="100"></label><button id="reset7">Reset view</button><label id="syncBox" hidden><input type="checkbox" id="sync" checked> Link rotation</label></div></div>`;
 $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><div><div class="cap">05 / Watch studio</div><h1>Five brands, <i>side by side.</i></h1></div><div class="switch"><button aria-pressed="true" id="one">Single</button><button aria-pressed="false" id="two">Compare</button></div></div>
-<p class="preface">30 watches. Six from each brand. Drag to rotate, change the band or isolate a component. The dials, brand marks and movements are simplified illustrations.</p>
+<p class="preface">${watches.length} references. Drag to rotate, change the band or isolate a component. The dials, brand marks and movements are simplified illustrations.</p>
+<div class="shortlist" role="group" aria-label="Popular watches for the first slot">${favourites.map(([c,name])=>`<button data-ref="${c}">${name}</button>`).join('')}<a href="#catalogue">Search all ↓</a></div>
 <div id="benches">${slots.map((v,i)=>`<article id="bench${i}" class="bench" ${i?'hidden':''}><div class="art"><div class="watch" tabindex="0" aria-label="Rotate watch ${i+1} with arrow keys"></div><span class="tag">3D STUDY &nbsp; / &nbsp; DRAG TO ROTATE</span></div><div class="readout"><label>${i?'B':'A'} · Brand<select class="brandPick" aria-label="Brand ${i+1}">${brands.map(b=>`<option>${b}</option>`).join('')}</select></label>
-<label>Model<select class="pick" aria-label="Model ${i+1}"></select></label>
-<label class="strapChoice">Band<select class="band7" aria-label="Band ${i+1}"></select></label>
+<label>Model family<select class="familyPick" aria-label="Model family ${i+1}"></select></label>
+<label>Reference · nickname<select class="pick" aria-label="Reference ${i+1}"></select></label>
+<label class="strapChoice">Band style<select class="band7" aria-label="Band ${i+1}"></select></label>
 <p class="fitnote"></p><div class="id7" aria-live="polite"></div>
-<a class="listing" target="_blank" rel="noopener noreferrer">Search Chrono24 ↗</a></div></article>`).join('')}</div>
+<div class="links7"><a class="listing" target="_blank" rel="noopener noreferrer">Search Chrono24 ↗</a><a class="library7" hidden>Compare markets ↗</a><a class="source7" target="_blank" rel="noopener noreferrer">Reference notes ↗</a></div></div></article>`).join('')}</div>
 ${controls}</div></section>
 <section class="wrap plate"><div class="overline">On the bench</div><h2 id="sectionHeading">Watch anatomy</h2><p id="compareNote"></p><div class="scroll" id="specs"></div>
-<p class="fine">Sizes and asking prices summarise the 2023 listing archive, with USD assumed. The size is the most reported case diameter. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
-<div class="band"><div class="overline">The archive · 2023</div><h2>Find a reference</h2><p>Explore all 11,334 brand and reference combinations. The 30 featured references have 3D views. The archive below is a searchable price catalogue.</p>
-<div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Model or reference" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
-<div class="scroll"><table><thead><tr><th>Brand</th><th>Reported model</th><th>Reference</th><th>Listings</th><th>Median ask</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
-<h3>Reference and band notes</h3><div id="notes"></div><p class="fine">Data from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>. Sparse or inconsistent listing labels can split one watch across multiple codes. Medians are hidden below ten listings.</p></section>`;
+<p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
+<div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. A dash means there’s no exact archive match.</p>
+<div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Hulk, Black Bay, 126610LV…" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
+<div class="scroll"><table><thead><tr><th>Brand</th><th>Model or nickname</th><th>Reference</th><th>Listings</th><th>Median ask</th><th>Studio</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
+<details><summary>Additional band sources</summary><div id="notes"></div></details><p class="fine">Data from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>. Sparse or inconsistent listing labels can split one watch across multiple codes. Medians are hidden below ten listings.</p></section>`;
 function paint(i){
  const w=watches[slots[i]],root=$('#bench'+i),el=s=>root.querySelector(s);
- if(el('.brandPick').value!==w.brand)el('.brandPick').value=w.brand;
- if(el('.pick').dataset.brand!==w.brand){
-  el('.pick').replaceChildren(...watches.flatMap((item,j)=>item.brand===w.brand?[new Option(item.title,j)]:[]));
-  el('.pick').dataset.brand=w.brand;
- }
+ el('.brandPick').value=w.brand;
+ const family=el('.familyPick'),pick=el('.pick'),strap=el('.band7');
+ family.replaceChildren(...families(w.brand).map(t=>new Option(t,t)));
+ family.value=w.family;
+ pick.replaceChildren(...references(w.brand,w.family).map(item=>new Option(
+  item.code+' · '+(item.set?item.title+' · '+item.bands[0]:item.title),item.code)));
+ pick.value=w.code;
  el('.listing').href=listings(w.brand,w.code);
  el('.listing').setAttribute('aria-label','Search Chrono24 for '+w.brand+' '+w.code+' (new tab)');
- el('.band7').disabled=w.bands.length===1;
- el('.pick').value=slots[i];el('.band7').replaceChildren(...w.bands.map((t,j)=>new Option(t,j)));el('.band7').value=bands[i];
+ el('.library7').hidden=!libraryCodes.has(w.code);
+ el('.library7').href='references.html?code='+w.code;
+ el('.source7').hidden=!w.url;
+ if(w.url)el('.source7').href=w.url;
+ strap.replaceChildren(...(w.set?peers(w).map(item=>new Option(item.bands[0],item.code)):w.bands.map((t,j)=>new Option(t,j))));
+ strap.value=w.set?w.code:bands[i];strap.disabled=strap.options.length===1;
  el('.id7').innerHTML=`<div class="cap">${w.brand}</div><h2>${w.title}</h2><small>REF. ${w.code}</small><p>${focus===-1?w.story:parts[focus]+' · '+(focus===5?w.bands[bands[i]]:w.info[focus])}</p>`;
- el('.fitnote').textContent=slots[i]>=5 ?
- (w.bands.length===1?'One band shown for this reference.':w.bands[bands[i]].includes('archive')?'Reported in the archive. Fit is unverified.':'Illustrative pairing · check fit before buying.') :
+ el('.fitnote').textContent=w.set?'Changing the band also changes the reference number.':w.code==='126710BLNR'?('Collectors call this bracelet pairing '+(bands[i]?'Batgirl.':'Batman.')):slots[i]>=5 ?
+ (w.bands.length===1?'One band shown for this reference.':w.mm?'Selected band for this reference.':w.bands[bands[i]].includes('archive')?'Reported in the archive. Fit is unverified.':'Illustrative pairing · check fit before buying.') :
  bands[i]===0?'Reference configuration':[
  'Alternative bracelet for this base reference.','Rubber strap offered by a third party for the 3861 Moonwatch.','Alternative from the 79030B range.',
  'One of 83 historical listings recorded rubber. Factory status and fit are unverified.','Owner-reported conversion with replacement end links. Fit is unverified.'][slots[i]];
@@ -73,7 +110,7 @@ function specs(){
  $('#sectionHeading').textContent=dual?'Component comparison':'Watch anatomy';
  $('#compareNote').textContent=dual?'Select a row to isolate that part on both watches. The drawings use a common display size.':'Select a row to examine that part in 3D.';
  const row=(k,fn)=>`<tr><th>${k}</th>${list.map((v,i)=>`<td>${fn(v,i)}</td>`).join('')}</tr>`;
- $('#specs').innerHTML=`<table><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Reported diameter',w=>w.stats[5]+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('Historical median',w=>usd(w.stats[4])+' · '+w.stats[3]+' listings')}</tbody></table>`;
+ $('#specs').innerHTML=`<table><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Case diameter',w=>(w.mm??w.stats[5])+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('2023 median ask',w=>w.stats?usd(w.stats[4])+' · '+w.stats[3]+' listings':'No exact archive match')}</tbody></table>`;
  all('[data-part]').forEach(b=>{b.setAttribute('aria-pressed',Number(b.dataset.part)===focus);b.onclick=()=>{focus=Number(b.dataset.part)===focus?-1:Number(b.dataset.part);back=false;amount=0;zoom=1;refresh();if(b.closest('table')||!b.isConnected)$('#benches').scrollIntoView({block:'start'})}})
 }
 function refresh(){
@@ -85,26 +122,60 @@ function refresh(){
   viewers[i].update(slots[i],watches[slots[i]].bands[bands[i]],focus,amount,back,zoom,watches[slots[i]]);
   paint(i)
  }
- specs()
+ specs();
+ for(const b of all('[data-ref]'))b.setAttribute('aria-pressed',b.dataset.ref===watches[slots[0]].code);
+ if(location.protocol.startsWith('http')){
+  const url=new URL(location.href);
+  url.searchParams.set('ref',watches[slots[0]].code);
+  if(dual)url.searchParams.set('compare',watches[slots[1]].code);else url.searchParams.delete('compare');
+  history.replaceState(null,'',url);
+ }
 }
+function choose(i,code){
+ slots[i]=indexOfCode(code);bands[i]=0;refresh()
+}
+function showWatch(i,code){
+ dual=i===1||dual;focus=-1;amount=0;zoom=1;back=false;
+ choose(i,code);$('#benches').scrollIntoView({block:'start'})
+}
+all('[data-ref]').forEach(button=>button.onclick=()=>showWatch(0,button.dataset.ref));
 all('.bench').forEach((el,i)=>{
- el.querySelector('.brandPick').onchange=e=>{slots[i]=watches.findIndex(w=>w.brand===e.target.value);bands[i]=0;refresh()};
- el.querySelector('.pick').onchange=e=>{slots[i]=+e.target.value;bands[i]=0;refresh()};
- el.querySelector('.band7').onchange=e=>{bands[i]=+e.target.value;if(focus!==5)focus=-1;refresh()}
+ el.querySelector('.brandPick').onchange=e=>choose(i,ordered.find(w=>w.brand===e.target.value).code);
+ el.querySelector('.familyPick').onchange=e=>choose(i,references(watches[slots[i]].brand,e.target.value)[0].code);
+ el.querySelector('.pick').onchange=e=>choose(i,e.target.value);
+ el.querySelector('.band7').onchange=e=>{
+  if(focus!==5)focus=-1;
+  if(watches[slots[i]].set)choose(i,e.target.value);
+  else {bands[i]=+e.target.value;refresh()}
+ }
 });
-$('#one').onclick=()=>{dual=false;refresh()};$('#two').onclick=()=>{dual=true;refresh()};
+$('#one').onclick=()=>{dual=false;refresh()};$('#two').onclick=()=>{if(!dual&&slots[0]===slots[1]){slots[1]=indexOfCode(watches[slots[0]].code==='116610LV'?'126610LV':'116610LV');bands[1]=0}dual=true;refresh()};
 function explode(n){focus=-1;amount=n;back=false;zoom=1;refresh()}
 $('#sep').oninput=e=>explode(+e.target.value);$('#explode').onclick=()=>explode(amount?0:100);
 $('#zoom').oninput=e=>{zoom=+e.target.value/100;viewers.forEach(v=>v.zoom(zoom))};
 $('#rear').onclick=()=>{focus=-1;amount=0;back=!back;zoom=1;refresh()};
 $('#reset7').onclick=()=>explode(0);
-$('#notes').innerHTML=watches.filter(w=>w.url).map(w=>`<p><a href="${w.url}">${w.brand} · ${w.code} ↗</a>${w.strap?` &nbsp; <a href="${w.strap}">${w.brand==='Patek Philippe'?'Owner conversion':'Bracelet / strap source'} ↗</a>`:''}</p>`).join('');
+$('#notes').innerHTML=watches.filter(w=>w.strap).map(w=>`<p><a href="${w.url}">${w.brand} · ${w.code} ↗</a>${w.strap?` &nbsp; <a href="${w.strap}">${w.brand==='Patek Philippe'?'Owner conversion':'Bracelet / strap source'} ↗</a>`:''}</p>`).join('');
+const simplify=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const featured=new Map(ordered.map(w=>[w.brand+'|'+w.code,w]));
+const records=[...ordered.map(w=>w.stats||[w.brand,w.code,w.family,null,null]),
+ ...catalog.filter(r=>!featured.has(r[0]+'|'+r[1]))].map(row=>{
+ const w=featured.get(row[0]+'|'+row[1]);
+ return {row,w,key:simplify([...row.slice(0,3),w?.family,w?.title,w?.code].join(' '))};
+});
 let page7=0;
 function search(){
- const q=$('#find').value.toLowerCase().trim(),brand=$('#brand').value;
- const list=catalog.filter(r=>(!brand||r[0]===brand)&&r.slice(0,3).join(' ').toLowerCase().includes(q));
- $('#records7').replaceChildren();for(const [b,c,f,n,p] of list.slice(page7,page7+10)){
- const tr=document.createElement('tr');for(const value of [b,f||'Unknown',c,n,usd(p)])tr.insertCell().textContent=value;
+ const q=$('#find').value.trim().split(/\s+/).map(simplify),brand=$('#brand').value;
+ const list=records.filter(({row,key})=>(!brand||row[0]===brand)&&q.every(token=>key.includes(token)));
+ $('#records7').replaceChildren();for(const {row:[b,c,f,n,p],w} of list.slice(page7,page7+10)){
+ const tr=document.createElement('tr');
+ const label=w?(w.title.startsWith(w.family)?w.title:w.family+' · '+w.title):f;
+ for(const value of [b,label||'Unknown',c,n??'—',n?usd(p):'—'])tr.insertCell().textContent=value;
+ const cell=tr.insertCell();
+ if(w)for(const [i,title] of ['View 3D','Compare'].entries()){
+  const button=document.createElement('button');button.textContent=title;
+  button.onclick=()=>showWatch(i,c);cell.append(button);
+ }
  const link=document.createElement('a');
  link.href=listings(b,c);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Chrono24 ↗';
  link.setAttribute('aria-label','Search Chrono24 for '+b+' '+c+' (new tab)');

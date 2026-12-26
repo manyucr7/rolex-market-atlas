@@ -38,3 +38,13 @@
  .double .id7 h2{font-size:18px}.double .id7 small{font-size:10px}
  .double .id7 p{font-size:13px}.double select{padding:8px 2px}.readout{padding:18px}
 }
+
+.shortlist,.links7{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shortlist{margin:0 0 18px}.shortlist button{border-radius:30px;font-size:13px;padding:7px 12px}
+.shortlist a,.source7,.library7{color:#d3e3dd;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.links7{gap:8px 18px}.double .links7{grid-column:1/-1;align-self:end}
+.double .strapChoice{grid-column:auto}.double .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.double .id7 h2{display:block;font-size:22px}
+#records7 button{padding:5px 9px;font-size:13px;margin:2px}#records7 td:nth-child(6){white-space:nowrap}
+#catalogue #find{width:260px}summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){.shortlist{flex-wrap:nowrap;overflow:auto;padding-bottom:8px}.shortlist>*{white-space:nowrap}.double .links7 a{font-size:12px}.double .id7 h2{font-size:17px}}

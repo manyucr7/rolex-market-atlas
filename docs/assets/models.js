@@ -10,7 +10,7 @@ window.studioExtras = (() => {
   const {material='Steel',chrono,manual,dual,calendar}=look;
   const hands=chrono?'Time and stopwatch hands':dual?'Two time zones':calendar?'Time and calendar indications':look.two?'Hour and minute hands':'Hour, minute and seconds hands';
   const profile=shape===3?'octagonal bezel':shape===4?'rounded octagon':'round';
-  const crown=chrono?'Crown and timing pushers':look.inner?'Time and dive scale crowns':look.pilot?'Crown and local time pushers':'Winding crown';
+  const crown=look.left?'Left-side crown':chrono?'Crown and timing pushers':look.inner?'Time and dive scale crowns':look.pilot?'Crown and local time pushers':'Winding crown';
   return {brand,title,code,bands,story,url,info:[bezel,hands,dial,(manual?'Manual':'Automatic')+' · '+movement,material+' · '+profile,bands.join(' / '),crown,look.crystal||(look.lens?'Sapphire · date magnifier':'Sapphire')],look:{shape,face,...look}};
  }
  return [
@@ -89,5 +89,5 @@ window.studioExtras = (() => {
  model(pp,'Perpetual Calendar','5320G-001',[leather],5,'#f7e8c8',
  'Read the day and month together at twelve. The display at six combines the date and moon phase.',
  'Polished','Cream · twin windows and moon','perpetual calendar',{material:'White gold',calendar:'twin',light:true,numerals:'arabic'},'https://static.patek.com/pdf/pressreleases/en/2017_PatekPhilippe_Perpetual_Calendar_Ref_5320G.pdf')
- ];
+ ].concat(window.collectorEditions(model));
 })();

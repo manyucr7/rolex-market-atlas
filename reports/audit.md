@@ -4,7 +4,7 @@
 
 ## What the 2023 archive supports
 
-**124,042 listing records** pass the initial screen across five brands. This is 84.2% of the five-brand sample. Counts describe records. The number of distinct physical watches remains unknown.
+I kept **124,042 listing records** across five brands, or 84.2% of the sample. I can count listings, but the file doesn’t tell me how many distinct watches they represent.
 
 | Decision in order | Rows removed or deferred | Rows remaining |
 |---|---:|---:|
@@ -16,7 +16,7 @@
 
 **Reconciliation.** In the five-brand cohort, 8,207 prices were withheld and 146 were blank. Of 14,210 blank references, 670 already failed the price check. Counting those twice would understate the available sample. Every original record has a primary decision in `data/review/row_decisions.parquet`. Additional flags apply within the five brands only.
 
-**Condition.** Combining `cond` and `condition` recovered 71,569 values and left 2,441 unknowns in the five-brand cohort before filtering for price and reference. There were no conflicts. A condition-based comparison explicitly selects a reported category. No category is imputed. All 72,484 Rolex titles were blank, making title-based completeness estimates unreliable.
+**Condition.** I combined `cond` and `condition`. That recovered 71,569 values and left 2,441 unknowns in the five-brand cohort before filtering for price and reference. There were no conflicts. A condition-based comparison explicitly selects a reported category. No category is imputed. All 72,484 Rolex titles were blank, making title-based completeness estimates unreliable.
 
 **Selection bias.** Among Patek Philippe records, 1,748 of 12,397 prices were withheld, compared with 608 of 39,631 for Omega. Displayed-price comparisons describe disclosed asks. There is no way to infer the direction of missing-price bias solely from these counts.
 
@@ -54,6 +54,6 @@ The reference, year, size and peer-count thresholds are provisional choices. Rev
 
 ### Independent 2026 checks
 
-- **Timepiece Hunter.** Validate the four table keys separately. Check positive prices, source counts, ranking availability, quartile order, cumulative sale counts and rounded percentages. Keep the 28 unranked country gaps missing. “All models” overlaps the family rows. The stricter dealer set is a subset of the wider one. Snapshot cohorts can overlap. Dealer-marked sold status and age of active inventory answer different questions.
-- **SoldSignal.** Nine dated CSVs contain 529 product rows before watch filtering. The latest export exactly duplicates week 52 and is omitted. All 81 selected rows are ASK observations. Nine series cover nine weeks. Retain the UTC update, sample size and source quality flags. There is no weekly watch retail value in this snapshot.
-- **Joining.** Match country prices on the same snapshot and exact reference. Keep the price panels separate from the 2023 records, which have no observation dates, and from the model-level dealer tables. A repeated worldwide median is a benchmark, never an additive total.
+- **Timepiece Hunter.** I validated the four table keys separately. I checked positive prices, source counts, ranking availability, quartile order, cumulative sale counts and rounded percentages. I left the 28 unranked country gaps blank. “All models” overlaps the family rows. The stricter dealer set is a subset of the wider one. Snapshot cohorts can overlap. Dealer-marked sold status and age of active inventory answer different questions.
+- **SoldSignal.** Nine dated CSVs contain 529 product rows before watch filtering. The latest export exactly duplicates week 52 and is omitted. All 81 selected rows are ASK observations. Nine series cover nine weeks. I kept the UTC update, sample size and source quality flags. There is no weekly watch retail value in this snapshot.
+- **Joining.** I matched country prices on the same snapshot and exact reference. I kept the price panels separate from the 2023 records, which have no observation dates, and from the model-level dealer tables. A repeated worldwide median is a benchmark, never an additive total.

@@ -1,0 +1,67 @@
+// Run with node tests/studio.cjs. Exercise both selector panels without WebGL.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const nodes=new Map();
+function node(id){
+ if(!nodes.has(id))nodes.set(id,{
+  value:'',options:[],dataset:{},classList:{toggle(){}},
+  querySelector:s=>node(id+s),replaceChildren(...options){this.options=options},
+  setAttribute(){},insertCell(){return node('td')},append(){},scrollIntoView(){}
+ });
+ return nodes.get(id);
+}
+const panels=[node('#bench0'),node('#bench1')];
+const context=vm.createContext({
+ URL,URLSearchParams,location:new URL('https://example.org/studio.html'),
+ history:{replaceState(a,b,url){context.location=url}},
+ document:{querySelector:node,querySelectorAll:s=>s==='.bench'?panels:[],createElement:node},
+ Option:class{constructor(text,value){Object.assign(this,{text,value})}},
+ makeWatch:()=>({update(index,band,focus,amount,back,zoom,w){assert.ok(w.bands.includes(band))}})
+});
+context.window=context;
+for(const asset of ['catalog','editions','models','data','studio']){
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/assets/'+asset+'.js'),'utf8'),context,{filename:asset});
+}
+const {watches,ordered,libraryCodes,records,peers}=vm.runInContext('({watches,ordered,libraryCodes,records,peers})',context);
+assert.equal(new Set(watches.map(w=>w.code)).size,watches.length);
+assert.equal(ordered.length,watches.length);
+assert.deepEqual(new Set(libraryCodes),new Set(context.ATLAS.Explorer.map(r=>r.Code)));
+assert.equal(records.length,context.catalog.length+watches.filter(w=>!w.stats).length);
+assert.equal(node('#bench0.pick').value,'126610LV');
+node('#two').onclick();
+assert.equal(node('#bench1.pick').value,'116610LV');
+const choose=(id,value)=>node(id).onchange({target:{value}});
+for(const panel of ['#bench0','#bench1']){
+ const visited=new Set();
+ for(const brand of new Set(ordered.map(w=>w.brand))){
+  choose(panel+'.brandPick',brand);
+  for(const {value:family} of node(panel+'.familyPick').options){
+   choose(panel+'.familyPick',family);
+   for(const {value:code} of node(panel+'.pick').options){
+    choose(panel+'.pick',code);
+    const w=watches.find(w=>w.code===code);
+    visited.add(code);
+    assert.equal(w.brand,brand);assert.equal(w.family,family);
+    assert.equal(w.info.length,8);assert.ok(w.mm||w.stats?.[5]);
+    assert.equal(node(panel+'.library7').hidden,!libraryCodes.has(code));
+    assert.equal(new URL(node(panel+'.listing').href).searchParams.get('query'),brand+' '+code);
+    for(const {value} of node(panel+'.band7').options){
+     choose(panel+'.band7',value);
+     const actual=node(panel+'.pick').value;
+     assert.equal(actual,w.set?value:code);
+     assert.equal(context.location.searchParams.get(panel==='#bench0'?'ref':'compare'),actual);
+    }
+   }
+  }
+ }
+ assert.equal(visited.size,watches.length);
+}
+const tudor=watches.find(w=>w.code==='M7939G1A0NRU-0003');
+assert.equal(tudor.mm,39);
+assert.equal(peers(tudor).map(w=>w.bands[0]).join(','),'Five-link steel,Three-link steel,Black rubber');
+node('#find').value='Hulk';node('#find').oninput();
+assert.match(node('#total').textContent,/of 1$/);
+console.log(watches.length,'references across both panels,',watches.filter(w=>w.stats).length,'archive matches,',records.length,'unique records');
+console.table([...new Set(watches.map(w=>w.brand))].map(brand=>({brand,count:watches.filter(w=>w.brand===brand).length})));

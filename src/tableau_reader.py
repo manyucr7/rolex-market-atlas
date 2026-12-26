@@ -30,11 +30,11 @@ nav a:hover{text-decoration:underline}.scroll{overflow:auto}.lab{background:#fff
 
 
 def demonstration(df):
-    parts=['<section class="lab"><h3>Try the two interactions</h3>',
+    parts=['<section class="lab"><h3>How my comparison changes</h3>',
            '<input type="radio" name="date" id="dec" checked><label for="dec">13 Dec 2026</label>',
            '<input type="radio" name="date" id="nov"><label for="nov">10 Nov 2026</label>',
            '<input type="checkbox" id="gmt"><label for="gmt">Highlight GMT-Master II</label>',
-           '<p>Hong Kong vs US  ·  This practice chart uses the same aggregate data as Tableau. Hover a dot for details.</p>']
+           '<p>Hong Kong vs US  ·  I used the same summary table for this chart and Tableau.</p>']
     for date,kind in [('13 Dec 2026','dec'),('10 Nov 2026','nov')]:
         g=df[(df.Snapshot==date)&(df.Market=='Hong Kong')]
         r=g.iloc[0]
@@ -91,7 +91,7 @@ def render():
     links=''.join(f'<a href="#step{i}" aria-label="Step {i}">{i:02}</a>' for i in range(1,11))
     html=('''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build the Rolex Market Atlas · Tableau Public</title><style>'''+STYLE+
+<title>How I built Rolex Market Atlas · Tableau Public</title><style>'''+STYLE+
           '</style><header>WATCH MARKET ANALYTICS &nbsp; / &nbsp; FIELD NOTES 05</header><main><nav>'+
           links+'</nav>'+body+'</main></html>')
     (OUT.parent/'reports/05_lesson.html').write_text(html,encoding='utf-8')

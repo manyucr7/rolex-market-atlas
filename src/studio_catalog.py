@@ -5,6 +5,7 @@ import duckdb
 
 from .database import DB, ROOT
 
+# These original studies use the archive mode for diameter. Newer studies supply nominal sizes in editions.js.
 FEATURED = {
     "Rolex": {
         "126710BLRO", "126334", "16570", "116500LN", "124300", "16610"

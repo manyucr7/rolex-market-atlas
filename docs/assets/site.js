@@ -53,11 +53,14 @@ function tableaubox(){
  return `<section class="band" id="tableau"><div class="row"><div><div class="overline">Tableau edition</div><h2>Explore all four dashboards</h2></div><div class="flex">${viewURL?'<button id="load" class="primary">Open interactive view</button>':''}${download}</div></div><p><a href="https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets">View on Tableau Public ↗</a> or download the package with its four extracts. The Tableau controls work independently of the charts above.</p><div id="embed"></div></section>`
 }
 function markets(){
- main.innerHTML=`<section class="hero"><div class="wrap cover"><div class="copy"><div class="cap">Rolex market study &nbsp; / &nbsp; 2026</div><h1>Same watch, <i>different price.</i></h1><p>Hong Kong looks 6.75% more expensive than the US. Match the same 49 Rolex references and the difference flips to 7.84% less. Explore the December snapshot or test another market.</p><div class="flex"><a href="studio.html" class="btn primary">Explore the 3D watch ↗</a><a href="#tableau" class="sub">Tableau edition ↓</a></div></div>${art}</div></section>`;
+ main.innerHTML=`<section class="hero"><div class="wrap cover"><div class="copy"><div class="cap">Rolex market study &nbsp; / &nbsp; 2026</div><h1>Same watch, <i>different price.</i></h1><p></p><div class="flex"><a href="#explore" class="btn primary">Compare markets ↓</a><a href="studio.html" class="sub">Watch Studio ↗</a><a href="#tableau" class="sub">Tableau edition ↓</a></div></div>${art}</div></section>`;
  const markets=uniq(data.Pairs,'Market').sort();
  mount('Market comparison','Local asking prices relative to the US · USD',dateField()+pick('market','Compare with US',markets,'Hong Kong'),()=>{
  const market=$('#market').value, when=$('#when').value;
  const rows=data.Pairs.filter(r=>r.Market===market&&r.Snapshot===when).sort((a,b)=>a.Gap-b.Gap),r=rows[0];
+ const relative=n=>n===0?'level with':pct(Math.abs(n))+(n>0?' higher than':' lower than');
+ const country=['United Kingdom','Netherlands','United Arab Emirates'].includes(market)?'the '+market:market;
+ $('.copy p').textContent=`On ${when}, the median asking price in ${country} was ${relative(r.AllGap)} the US median. Comparing only the ${r.Matched} shared Rolex references put it ${relative(r.MatchedGap)} the US median.`;
  const families=[...new Map(rows.map(row=>[row.Family,row])).values()].sort((a,b)=>a.FamilyGap-b.FamilyGap);
  const tip=t=>`<b>${t.Family} · ${t.Code}</b> &nbsp; ${pct(t.Gap,true)}<br>${market} ${dollars(t.LocalUSD)} · ${t.LocalListings} listings / ${t.LocalSources} sources<br>US ${dollars(t.USUSD)} · ${t.USListings} listings / ${t.USSources} sources`;
  const base=`${market} had lower asking prices for <b>${r.Cheaper} of ${r.Matched}</b> shared references on ${when}. Select a dot for its prices and coverage.`;
@@ -99,7 +102,7 @@ function references(){
  const rows=data.Explorer.filter(r=>r.Code===$('#ref').value&&r.Snapshot===$('#when').value).sort((a,b)=>a.PriceUSD-b.PriceUSD);
  const us=rows.find(t=>t.Benchmark==='US'),r=rows[0];
  $('#result').innerHTML=cards([['Lowest median',dollars(r.LowUSD),r.Market],['Highest median',dollars(r.HighUSD),rows.at(-1).Market],['Spread',dollars(r.SpreadUSD),'Before any extra costs'],['Coverage',r.Markets,'Markets reporting a quote']])+
- `<div class="pair"><section class="panel"><h3>${r.Family} · ${r.Code}</h3><p>Choose a market to compare with the amber US benchmark.</p>${bars(rows.map(t=>[t.Market,t.PriceUSD,t.Benchmark==='US']),dollars)}<p>Missing countries have insufficient coverage.</p></section>
+ `<div class="pair"><section class="panel"><h3>${r.Family} · ${r.Code}</h3><p>Choose a market to compare with the amber US benchmark. <a href="studio.html?ref=${r.Code}">See this reference in 3D ↗</a></p>${bars(rows.map(t=>[t.Market,t.PriceUSD,t.Benchmark==='US']),dollars)}<p>Missing countries have insufficient coverage.</p></section>
  <section class="panel"><div class="overline">What if?</div><h3 id="scenario"></h3><p id="evidence"></p><label for="fee">Illustrative extra costs &nbsp; <strong id="charge"></strong></label><input type="range" id="fee" min="0" max="30" step="0.5" value="0"><div class="big" id="total"></div><div class="note" id="vs" aria-live="polite"></div><p>Only the chosen quote is adjusted. This is a hypothetical comparison, with no assumptions about actual tax, condition or final sale price.</p></section></div><div class="panel"><h3>Coverage behind each median</h3>${table(['Market','Median ask','Listings','Sources','vs US'],rows.map(t=>[t.Market,dollars(t.PriceUSD),t.Listings,t.Sources,pct(t.PriceUSD/us.PriceUSD-1,true)]))}</div>`;
  let i=rows.findIndex(t=>t.Benchmark!=='US');
  function update(){

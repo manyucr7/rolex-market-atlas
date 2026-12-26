@@ -22,10 +22,10 @@ def page_assets(key):
         return ('<link rel="stylesheet" href="assets/studio.css">'
                 '<script defer src="assets/methods.js?v=story"></script>')
     if key == 'studio':
-        scripts = ['catalog','models','collector','studio']
-        return ('<link rel="stylesheet" href="assets/studio.css?v=30">' +
-                ''.join(f'<script defer src="assets/{name}.js?v=30"></script>' for name in scripts))
-    version = 5
+        scripts = ['catalog','editions','models','collector','studio']
+        return ('<link rel="stylesheet" href="assets/studio.css?v=101">' +
+                ''.join(f'<script defer src="assets/{name}.js?v=101"></script>' for name in scripts))
+    version = 6
     return ('<script defer src="assets/data.js"></script>'
             f'<script defer src="assets/site.js?v={version}"></script>')
 
@@ -52,7 +52,7 @@ def render():
                       f'>{label}</a>' for name,label in PAGES.items())
         description = {
             'price-lab':'Explore historical Rolex asking prices, model uncertainty and weekly market forecasts.',
-            'studio':'Compare 30 references across five watch brands in 3D, explore their components and bands, and search historical asking prices by reference.',
+            'studio':'Compare watch references across five watch brands in 3D, explore their components and bands, and search historical asking prices by reference.',
             'methods':'How I compared Rolex asking prices across countries, checked for differences in watch condition and tested my estimates.',
         }.get(key,'Explore Rolex asking prices, compare exact references and investigate condition, dealer activity and the mechanics of an original 3D watch.')
         credit = ('Independent watch research by Abhimanyu Lakra. No affiliation with the featured brands.'

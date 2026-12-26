@@ -1,114 +1,86 @@
 # Rolex Market Atlas
 
-[Explore the interactive portfolio](https://manyucr7.github.io/rolex-market-atlas/) · [View on Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Download the Tableau workbook](https://manyucr7.github.io/rolex-market-atlas/Rolex-Market-Atlas.twbx) · [Follow the release walkthrough](reports/06_release.md)
+[Live dashboard](https://manyucr7.github.io/rolex-market-atlas/) · [Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market-Atlas/01Markets) · [Workbook](docs/Rolex-Market-Atlas.twbx) · [How I published it](reports/06_release.md)
 
-**Is the same Rolex cheaper in Hong Kong?** In the December 2026 snapshot, 45 of 49 matched references had a lower median asking price there than in the US. The comparison reverses when we include every available code. This project shows why the choice of comparison group matters.
+I love watches. Whenever I came across the same Rolex in two countries, I’d wonder how much of the price difference came down to where it was listed. I picked Hong Kong and the US for my first comparison.
 
-## Explore the portfolio
+**Hong Kong looked 6.75% more expensive. When I compared the same 49 Rolex references, it came out 7.84% cheaper.** I went back to the data to see what had changed.
 
-| Question | Try it |
-|---|---|
-| Does the reversal hold elsewhere? | [Markets](https://manyucr7.github.io/rolex-market-atlas/) · Switch to the UK, highlight a family and inspect the underlying codes. |
-| When does a price advantage disappear? | [Watch Library](https://manyucr7.github.io/rolex-market-atlas/references.html) · Add hypothetical costs to one market. |
-| How much does the dealer sample matter? | [Dealers](https://manyucr7.github.io/rolex-market-atlas/activity.html) · Compare overlapping samples and inspect their denominators. |
-| Is a 10% condition adjustment justified? | [Condition](https://manyucr7.github.io/rolex-market-atlas/condition.html) · Change the sample rule and rerun the sign test. |
-| What sits beneath a watch dial? | [Watch Studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) · Compare 30 illustrated references across five brands, isolate eight components, try different bands and search Chrono24 by reference. |
-| Can I reproduce the result? | [Behind the Atlas](https://manyucr7.github.io/rolex-market-atlas/methods.html) · Trace one pair back to the data and SQL. |
-| How close are the estimates? | [Price Lab](https://manyucr7.github.io/rolex-market-atlas/price-lab.html) · Explore historical asking prices by condition and production year, then compare three weekly forecast methods. |
+| Median asking price per market, 13 December 2026 | Hong Kong | US | Difference |
+|---|---:|---:|---:|
+| All available references | $15,110 across 49 | $14,155 across 145 | +6.75% |
+| Only references in both markets | $15,110 across 49 | $16,395 across 49 | −7.84% |
 
-### Price Lab
+The Hong Kong number stayed exactly the same. I’d changed which US watches I was comparing it with. Of the 49 shared references, 45 had a lower median asking price in Hong Kong.
 
-The [historical study](src/price_lab.py) uses 10,146 listings across 83 Rolex references. The public explorer shows 420 combinations across 78 references with five or more same-year training examples. The weekly analysis covers five references over nine weeks. Both experiments measure asking prices. All updates are manual. With the project database in place, run `python -m src.public_lab` to rebuild the aggregate data and `python -m src.portfolio` to render the site.
+That changed how I’d shop for a watch. I’d start with the exact reference, check how many listings support the price and work out how much room there is for extra costs. The data can’t tell me what a buyer paid or whether two examples came with the same papers, service history or wear.
 
-Everything runs in the browser using published summaries. The two 2026 snapshots measure asking prices. The historical condition analysis uses a separate 2023 archive. No affiliation with Rolex.
+## Three comparisons I keep coming back to
 
-For a local preview, open `docs/index.html` or run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. The built assets are checked in. To rebuild, see the [release guide](reports/06_release.md).
+- **[Markets](https://manyucr7.github.io/rolex-market-atlas/)** · I found a similar reversal in the UK. Matching 66 references took the difference from +9.88% to −13.89%.
+- **[Watch Library](https://manyucr7.github.io/rolex-market-atlas/references.html?code=126710BLRO)** · For the GMT-Master II Pepsi, the Taiwan median was $4,649 below the US median. Extra costs of about 21.34% of the Taiwan ask would close that gap.
+- **[Condition](https://manyucr7.github.io/rolex-market-atlas/condition.html)** · I’d have overestimated the premium for an unworn Pepsi if I’d applied a flat 10%. In the 2023 archive the difference for that reference was 4.53%.
 
+## How I built it
 
-## Phase 5 · Rolex Market Atlas in Tableau Public
+### Phase 1 · Data audit and cleaning
 
-[Read the interactive lesson](reports/05_lesson.html) · [Build the dashboards](dashboard/README.md) · [Inspect the SQL](sql/04_tableau.sql) · [Review the workbook generator](src/tableau.py)
+I started with 284,491 listings. After selecting five brands, I had 147,285 rows. I kept 124,042 after checking prices and reference numbers. One detail that nearly changed the whole analysis was that the file had two condition columns. I checked for conflicts before combining them. I kept withheld prices separate from blank prices and flagged repeated rows so I could test their effect.
 
-Hong Kong appears 6.75% above the US using all available Rolex reference medians on 13 December 2026. Comparing the same 49 references puts it 7.84% below. The median of the 49 individual percentage gaps is −13.63%. Explore this reversal in **01 Markets**, then open **02 References**, **03 Dealers** and **04 Condition** for separate questions about pricing, dealer activity and historical condition.
+[Cleaning notebook](notebooks/01_audit_and_cleaning.ipynb) · [Audit and data dictionary](reports/audit.md) · [Source versions](data/sources.json)
 
-Open **docs/Rolex-Market-Atlas.twbx** locally in Tableau Public Desktop. The package includes four Hyper extracts. The unpacked TWB uses the adjacent Data directory. Only the reviewed release package is tracked. Regenerate the unpacked Hyper files locally before using the TWB. To generate them after building the Phase 2 database, use Python 3.12 with the project requirements installed.
+### Phase 2 · SQL and data modelling
 
-```bash
-source .venv/bin/activate
-python -m src.tableau
-python -m src.tableau_reader
-python -m unittest discover -s tests
-```
+I found 28 reference codes that appeared under multiple brands, so I used brand and reference together in DuckDB. I kept individual listings, country medians, dealer activity and weekly observations in separate tables. A family’s dealer count would have been repeated across every reference if I’d joined them directly.
 
-These commands regenerate the project-owned files. Save any manual Tableau edits under a different filename first. The Hyper process requires permission to open a local socket. To practise without rebuilding extracts, use the aggregate CSVs in [dashboard/Data](dashboard/Data/) with the [workshop](dashboard/README.md). [Abhimanyu Lakra on Tableau Public](https://public.tableau.com/app/profile/abhimanyu.lakra/vizzes). Review the data attribution and distribution notes below before sharing.
+[Database model](reports/model.md) · [Table definitions](sql/01_model.sql) · [Views](sql/02_views.sql) · [21 queries](sql/03_workbook.sql) · [SQL notebook](notebooks/02_duckdb_and_sql.ipynb)
 
-## Phase 4 · Statistical analysis and hypothesis testing
+### Phase 3 · Exploratory analysis
 
-[Open the offline lesson](reports/04_lesson.html) · [Run the notebook](notebooks/04_statistical_analysis.ipynb) · [Read the findings](reports/04_findings.md) · [Inspect the statistical functions](src/inference.py)
+I compared how the rankings changed when I used one set of watches across countries. The UK looked cheaper than Hong Kong when each had its own US comparison group. Hong Kong came out lower when I restricted all four markets to the same 28 references. I also checked how dealer selection affected the share of listings marked sold within 14 days.
 
-Should a pricing desk add 10% for an unworn Rolex? The Unworn median was higher for 90 of 91 eligible references. Only 52 cleared 10%. Open the HTML file locally and switch between four thresholds in step 4 to see how changing the question changes the evidence.
+[Exploration notebook](notebooks/03_exploratory_analysis.ipynb) · [Findings and charts](reports/03_findings.md) · [Dealers](https://manyucr7.github.io/rolex-market-atlas/activity.html)
 
-Steps 1–4 work through an exact paired sign test. Steps 5–7 cover bootstrap intervals for references, individual listings and model families. Steps 8–10 compare a log regression with simple medians using held-out asking prices.
+### Phase 4 · Statistical analysis
 
-```bash
-source .venv/bin/activate
-python -m jupyter lab notebooks/04_statistical_analysis.ipynb
-```
+I compared unworn and very good watches within each reference. I required at least 20 listings on each side. The unworn median was higher for 90 of 91 references, but only 52 cleared 10%. I used a paired sign test to separate those two questions and bootstrapped the gaps to see how sensitive the results were to the watches in the sample.
 
-Run the cells in order on the Phase 2 database. Save the executed notebook and run `python -m src.lesson --phase 4` to rebuild the reader and six chart files. The examples, answer checks and annotations refer to the pinned inputs. Keep the original results for comparison when trying a new threshold or sample. All calculations are exploratory.
+[Statistical notebook](notebooks/04_statistical_analysis.ipynb) · [Results](reports/04_findings.md) · [Calculations](src/inference.py)
 
-## Phase 3 · Exploratory data analysis
+### Phase 5 · Tableau
 
-[Read the interactive lesson](reports/03_lesson.html) · [Run the notebook](notebooks/03_exploratory_analysis.ipynb) · [Read the dealer briefing](reports/03_findings.md) · [View seven charts](reports/figures/)
+I built four dashboards around the questions I had while exploring the data. I kept the sample sizes next to the prices and made the family chart highlight matching references without changing the market totals.
 
-How much higher is the asking price of an unworn Rolex? In the 2023 archive, the difference ranges from 48.3% across the brand to 4.5% for one GMT reference. Explore the comparison groups, change the minimum sample rule in step 6 and investigate how the choice of basket can reverse a country ranking.
+[Workbook notes](dashboard/README.md) · [SQL behind the extracts](sql/04_tableau.sql) · [Aggregate tables](dashboard/Data/)
 
-Open the saved HTML locally in a browser. It includes the charts, expandable code and a sample-size exercise that works offline. To run the analysis on the existing DuckDB file from the project folder, use the following commands.
+### Phase 6 · GitHub Pages
 
-```bash
-source .venv/bin/activate
-python -m jupyter lab notebooks/03_exploratory_analysis.ipynb
-```
+I used the same four tables for Tableau and the website, then checked the totals against each other. I wrote [Behind the Atlas](https://manyucr7.github.io/rolex-market-atlas/methods.html) to explain the decisions I made. I also built [Watch Studio](https://manyucr7.github.io/rolex-market-atlas/studio.html) because I love comparing the details of two watches side by side.
 
-Run cells in order. Steps 1–4 cover chart choice, steps 5–7 examine comparison groups, and steps 8–10 cover associations, weekly movements and business interpretation. After saving a fully executed notebook, run `python -m src.lesson --phase 3` to regenerate the HTML and PNG files. The written findings, chart annotations and answer checks describe the original snapshots and settings. Revisit them after changing inputs or filters.
+I started with 30 watches and expanded the collection to 114 references. My favourite example is the [Starbucks next to the Hulk](https://manyucr7.github.io/rolex-market-atlas/studio.html?ref=126610LV&compare=116610LV). Both have a green bezel, but only one has a green dial. I show a historical median only when the brand and reference match the archive and I have at least ten listings.
 
-## Phase 2 · DuckDB and SQL
+[Release notes](reports/06_release.md) · [Website build](src/portfolio.py) · [3D watch code](web/collector.js)
 
-[Start the SQL notebook](notebooks/02_duckdb_and_sql.ipynb) · [Read offline](reports/02_lesson.html) · [Study the model](reports/model.md) · [Open the SQL workbook](sql/03_workbook.sql)
+### Phase 7 · Price Lab
 
-How many Hong Kong and US comparisons survive a same-date join? Use the prepared local database to investigate which keys and denominators change the answer. Work through steps 1–4 first. Run the setup cell once before using the SQL cells.
+I tested whether production year helped estimate historical asking prices. I used 10,146 listings across 83 Rolex references. On the 1,523 test listings, adding year reduced the mean absolute error by **$11.05** compared with reference and condition alone. The average miss was still **$3,206**. I included the range and the simpler comparison so the size of that improvement is clear.
+
+I ran a separate weekly forecast comparison on five watches over nine weeks. With just two weeks held out, I’d want more history before drawing conclusions. The [Price Lab](https://manyucr7.github.io/rolex-market-atlas/price-lab.html) shows both experiments. I left out production-year groups with fewer than five training examples from the public explorer, which leaves 420 combinations across 78 references.
+
+[SQL](sql/07_history.sql) · [Model and evaluation](src/price_lab.py) · [Public data export](src/public_lab.py)
+
+## Reproducing my analysis
+
+I used Python 3.12, pandas, DuckDB, Jupyter, Tableau Public and Three.js. The website also works from a checkout of this repository with no database running.
 
 ```bash
-source .venv/bin/activate
-python -m jupyter lab notebooks/02_duckdb_and_sql.ipynb
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-DuckDB 1.4.4 is installed in the project environment. The notebook opens `data/watch_market.duckdb` read-only. The 21 standalone queries work against the same database without Jupyter. The local database is generated and ignored by Git.
+<details>
+<summary>My rebuild sequence</summary>
 
-**Refresh** · Close the notebook connection using its last cell before running `python -m src.database`. This replaces the project-owned model and views from the current Parquet files. To rebuild the reading copy after saving an executed notebook, run `python -m src.lesson --phase 2`.
-
-## Phase 1 · Data audit and cleaning
-
-Which historical watch listings can we use for a fair asking-price comparison? Start with two Rolex GMT-Master II references. Then explore how the choice of watches changes the regional comparison.
-
-[Guided notebook](notebooks/01_audit_and_cleaning.ipynb) · [Offline reading copy](reports/01_lesson.html) · [Audit and dictionary](reports/audit.md) · [Project roadmap](Watch-market-project-plan.md)
-
-### First session
-
-Open the reading copy in a browser or run the notebook in Jupyter. Work through steps 1–4, then pause. Explain why dropping rows missing `cond` would remove every Rolex and why replacing hidden prices with zero would change some brands more than others. Try the exercises before checking the saved results.
-
-For the prepared local project, run this from the project folder. The existing virtual environment contains Python 3.12, JupyterLab and the analysis packages.
-
-```bash
-source .venv/bin/activate
-python -m jupyter lab notebooks/01_audit_and_cleaning.ipynb
-```
-
-In VS Code, select the project's `.venv/bin/python` as the notebook kernel. Use Shift + Enter to run each cell. The notebook checks saved outputs without modifying the source CSVs.
-
-## Reproduce from a fresh checkout
-
-With Python 3.12 and curl available, run these commands from the repository root.
+I used curl to download the source files. The first run needs internet access. The download script checks the files against my saved manifest. I keep the raw records, review files and DuckDB database local.
 
 ```bash
 python3.12 -m venv .venv
@@ -118,30 +90,21 @@ python -m src.download
 python -m src.clean
 python -m src.database
 python -m src.tableau
+python -m src.tableau_reader
+python -m src.studio_catalog
+python -m src.public_lab
+python -m src.portfolio
 python -m unittest discover -s tests -v
-python -m jupyter lab notebooks/01_audit_and_cleaning.ipynb
 ```
 
-The first download requires internet. Later runs reuse cached archives. Each CSV must match its SHA-256 digest in [the manifest](data/sources.json). If a check fails, inspect the version or local edits before replacing any raw files. The cleaning step regenerates Parquet and aggregate audit CSVs. The narrative and tests describe the pinned snapshots. Revisit them if upgrading the data.
+The Tableau build regenerates the workbook and uses a local socket for Hyper. I keep any manual workbook edits in a separate copy. I close active notebook connections before rebuilding the database. For changes to the 3D renderer I run `npm ci --prefix web` and `npm run build --prefix web`. I check both watch selectors with `node tests/studio.cjs`. The bundled scripts are already included.
 
-To regenerate the browser lesson after editing the notebook, run every cell, save, and use `python -m src.lesson`. Review any new cell outputs before sharing.
-
-## Project layout
-
-| Path | Role |
-|---|---|
-| `data/archives`, `data/raw` | Local ZIPs and verified source CSVs |
-| `data/processed` | Six separate Parquet tables for later SQL exploration |
-| `data/review` | Row decisions and reference review queue |
-| `src`, `tests` | Reproducible transformations and checks |
-| `notebooks`, `reports` | Worked lesson, data dictionary and audit summaries |
-| `sql` | Definitions for the model, views and practice queries |
-| `dashboard`, `docs` | Tableau workbook, aggregate sources and tutorial, and the seven-page GitHub Pages portfolio |
+</details>
 
 ## Credit and publication
 
-- [Philmore Koung, Luxury Watch Listings](https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings), version 1, September 2023. The author describes free use under “Other”. Keep the original records and row-level extracts local pending clarification of redistribution rights.
-- [Timepiece Hunter (timepiecehunter.com), Where used Rolex is cheapest](https://timepiecehunter.com/research/where-used-rolex-is-cheapest), November and December 2026 editions, [source revision](https://github.com/timepiecehunter/used-rolex-prices/tree/a0721b27f9f8c6a45bed5bbcda3a1460c5884eee). Tables combined by date, matched by reference and compared with the US.
-- [SoldSignal](https://www.aiplannermail.com/free-resale-price-api/), [weekly archive](https://www.kaggle.com/datasets/malekoweis/soldsignal-weekly-resale-price-index), version 12. Filtered to watch rows from nine dated files and renamed fields.
+- I used [Philmore Koung’s Luxury Watch Listings](https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings), version 1, September 2023, for historical comparisons. I treated the dollar amounts as USD and kept the underlying listings private.
+- I matched the November and December 2026 country tables from [Timepiece Hunter](https://timepiecehunter.com/research/where-used-rolex-is-cheapest) by date and reference. I also used its dealer and inventory tables. [Source revision](https://github.com/timepiecehunter/used-rolex-prices/tree/a0721b27f9f8c6a45bed5bbcda3a1460c5884eee).
+- I filtered the [SoldSignal weekly archive](https://www.kaggle.com/datasets/malekoweis/soldsignal-weekly-resale-price-index), version 12, to dated watch observations and renamed fields for the [weekly analysis](https://manyucr7.github.io/rolex-market-atlas/price-lab.html#weekly).
 
-The latter two datasets are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain attribution and note any adaptations. Keep the historical listings separate from 2026 aggregates. Only reviewed, appropriately licensed outputs should be used for future public publishing.
+Timepiece Hunter and [SoldSignal](https://www.aiplannermail.com/free-resale-price-api/) are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This is my independent research. I have no affiliation with the featured brands.
