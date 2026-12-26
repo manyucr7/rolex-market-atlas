@@ -83,7 +83,14 @@ function markets(){
  $('#clear').onclick=()=>{$('#search').value='';focus(-1)};
  $('#search').oninput=list;list();
  dots(rows,tip,t=>focus(families.findIndex(v=>v.Family===t.Family)));
- if($('#load'))$('#load').onclick=()=>{$('#embed').innerHTML=`<iframe title="Rolex Market Atlas in Tableau Public" src="${viewURL}?:embed=yes&:tabs=yes&:showVizHome=no"></iframe><a href="${viewURL}">Open directly on Tableau Public ↗</a>`;$('#load').hidden=true;$('#embed').scrollIntoView({block:'start'})};
+ if($('#load'))$('#load').onclick=()=>{
+   const box=$('#embed');
+   // Desktop browsers can otherwise request the 1080px dashboard inside a narrow frame.
+   const device=box.parentElement.clientWidth<1080?'phone':'desktop';
+   box.innerHTML=`<iframe title="Rolex Market Atlas in Tableau Public" src="${viewURL}?:embed=yes&:tabs=yes&:showVizHome=no&:device=${device}"></iframe><a href="${viewURL}">Open directly on Tableau Public ↗</a>`;
+   $('#load').hidden=true;
+   box.scrollIntoView({block:'start'});
+ };
  });
 }
 function references(){

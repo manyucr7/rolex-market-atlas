@@ -33,7 +33,7 @@ In the web view enable **Settings → Show Sheets** to expose all four dashboard
 
 > Hong Kong looks pricier than the US until we match 49 Rolex references. Explore asking prices, dealer activity and condition. Adapted from Timepiece Hunter (CC BY 4.0) and Philmore Koung. #DataAnalytics #Watches
 
-Copy the **Share** link to the first dashboard. Check it signed out. Use the verified `https://public.tableau.com/views/.../...` address without query parameters for `viewURL` in [site.js](../docs/assets/site.js). The homepage loads the embedded dashboard on demand. Visitors can also use the browser analysis and the TWBX download independently.
+Copy the **Share** link to the first dashboard. Check it signed out. Use the verified `https://public.tableau.com/views/.../...` address without query parameters for `viewURL` in [site.js](../docs/assets/site.js). The homepage loads the embedded dashboard on demand. It requests the Phone layout when the container is narrower than the 1,080 px desktop view. This also handles narrow windows on desktop browsers. Visitors can also use the browser analysis and the TWBX download independently.
 
 ## 4. Build the web edition
 
