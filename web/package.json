@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.9",
+    "three": "^0.179.1"
+  },
+  "private": true,
+  "scripts": {
+    "build": "esbuild watch.js --bundle --minify --outfile=../docs/assets/watch.js"
+  }
+}

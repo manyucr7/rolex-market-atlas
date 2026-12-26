@@ -1,0 +1,23 @@
+# Local environments and notebook state
+.venv/
+.uv-cache/
+.local-jupyter/
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!.env.example
+# Source data and row-level outputs stay local
+/data/raw/
+/data/processed/
+/data/review/
+/data/archives/
+*.duckdb*
+*.hyper
+*.twbx
+# Tableau desktop recovery copies
+*.twbr
+node_modules/
+!docs/Rolex-Market-Atlas.twbx

@@ -1,0 +1,36 @@
+{
+  "koung": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/philmorekoung11/luxury-watch-listings?datasetVersionNumber=1",
+    "files": {
+      "Watches.csv": "9c362f80ba31827b5e15f4d9e45eaeaede6dedd76910530bfb2ab9a50887cb72"
+    }
+  },
+  "timepiece": {
+    "url": "https://codeload.github.com/timepiecehunter/used-rolex-prices/zip/a0721b27f9f8c6a45bed5bbcda3a1460c5884eee",
+    "files": {
+      "2026-11/country_summary.csv": "4d3f0b0fd0de40de0928681aeb9761ee9afc80e15b5555aa754b466633512f17",
+      "2026-11/reference_country_prices.csv": "58c3d6e74eb14f2777789931964285ed757cf46af7e8daf98339d7acfc4fa65a",
+      "2026-11/sell_through_new_listings.csv": "52105821855e6839bf1971c00fc84b6686b01c7f1419c5706b0c2f77e8a315ae",
+      "2026-11/stock_age_by_model.csv": "6d535c8ee21cb16ddbfdac6cd79a2ed985c1c107e30affd878704db58b8077ad",
+      "2026-12/country_summary.csv": "800badab5d56a3da4b9497bcf6cf68fecd3c973a243b010aa4d0390565119e6a",
+      "2026-12/reference_country_prices.csv": "da67a9f4e425e6771d78885bee4eaccf3e275707ced95d5ca2d8eaaa3bcaf31a",
+      "2026-12/sell_through_new_listings.csv": "45d14b3f17bc844ea013cc4506a960a6631218b52eb513d9ef9468069b2f6ec6",
+      "2026-12/stock_age_by_model.csv": "3c2170b543ee84829164ce0bb44c0d8ebb9efe7f0fcf6267ff5f5f1ed209d962"
+    }
+  },
+  "soldsignal": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/malekoweis/soldsignal-weekly-resale-price-index?datasetVersionNumber=12",
+    "files": {
+      "resale_prices_2026-W44.csv": "cff45a5de1d1d049ebbfc2cfc733fb89c062f542d5c2696b84a3b1b51dda6a6c",
+      "resale_prices_2026-W45.csv": "a2029c78bdbb82bdfcca470f56f00f1794d9e22e144775a37c3ea956790f2b08",
+      "resale_prices_2026-W46.csv": "1fea9d6b4d8557dfb5c2bb5caea155d89d8f69dd2bd0be808e5002677ae38c01",
+      "resale_prices_2026-W47.csv": "b9267452e44398a4bea2917c11c7f511be0475a58aecff1e697bc4d94eee74bc",
+      "resale_prices_2026-W48.csv": "a5e83f0bf6e00ee06f1b2024ffb8928a529fb2dcd7a04e472e2a62fbced556b7",
+      "resale_prices_2026-W49.csv": "13b3b6fbd5d1d10a081a44daf1c3b036708710bc6424e19d41d20e4d65b24519",
+      "resale_prices_2026-W50.csv": "6f8219aba491e2d58be89ea025023f90d1bfa38c685dfc78f539c1f4e923b4f6",
+      "resale_prices_2026-W51.csv": "75d32a29e7f9d602b6ef8e5443b37ee9dd3a7a2f0575650df06008dee2834a11",
+      "resale_prices_2026-W52.csv": "ca1710736b269af2d21cbbd6e52e0170a960654493ccc2085e494e7b5052a065",
+      "resale_prices_latest.csv": "ca1710736b269af2d21cbbd6e52e0170a960654493ccc2085e494e7b5052a065"
+    }
+  }
+}
