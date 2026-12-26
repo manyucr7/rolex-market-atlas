@@ -14,8 +14,11 @@ PROFILE='https://public.tableau.com/app/profile/abhimanyu.lakra/viz/Rolex-Market
 
 
 def page_assets(key):
-    if key in ('studio','methods'):
-        scripts = ['catalog','collector','studio'] if key=='studio' else ['methods']
+    if key == 'methods':
+        return ('<link rel="stylesheet" href="assets/studio.css">'
+                '<script defer src="assets/methods.js?v=static"></script>')
+    if key == 'studio':
+        scripts = ['catalog','collector','studio']
         return ('<link rel="stylesheet" href="assets/studio.css">' +
                 ''.join(f'<script defer src="assets/{name}.js"></script>' for name in scripts))
     version = 4 if key=='index' else 3
@@ -49,6 +52,8 @@ def render():
         }.get(key,'Explore Rolex asking prices, compare exact references and investigate condition, dealer activity and the mechanics of an original 3D watch.')
         credit = ('Independent watch research by Abhimanyu Lakra. No affiliation with the featured brands.'
                   if key in ('studio','methods') else 'Independent analysis of advertised Rolex prices. No affiliation with Rolex.')
+        content = (Path(__file__).with_name('methods.html').read_text() if key == 'methods'
+                   else '<noscript>Enable JavaScript for interactive charts or <a href="Rolex-Market-Atlas.twbx">download the Tableau workbook</a>.</noscript>')
         html=f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Rolex Market Atlas — Abhimanyu Lakra</title>
@@ -61,7 +66,7 @@ def render():
 <button id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button>
 <nav id="nav">{links}</nav>
 <a class="out" href="{GH}">GitHub ↗</a></div></header>
-<main id="main"><noscript>Enable JavaScript for interactive charts or <a href="Rolex-Market-Atlas.twbx">download the Tableau workbook</a>.</noscript></main>
+<main id="main">{content}</main>
 <footer><div class="wrap"><div class="end"><div><b>Abhimanyu Lakra</b><p>{credit}</p></div>
 <div><a href="methods.html">Sources &amp; calculations</a><a href="{PROFILE}">Tableau Public ↗</a><a href="{GH}">Source code ↗</a></div></div>
 <small>Market and dealer measures adapted from <a href="https://timepiecehunter.com">Timepiece Hunter</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> &nbsp; / &nbsp; Historical summaries from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>.</small></div></footer></body></html>"""
