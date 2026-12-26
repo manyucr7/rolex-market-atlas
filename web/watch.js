@@ -4,9 +4,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const $=q=>document.querySelector(q),host=$('.watch'),studio=!!$('#studio'),PI=Math.PI,tau=2*PI;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const styles=[
- {name:'MERIDIAN',face:'#132e3e',edge:'#06151f',accent:'#f2b069',metal:'#e2e4e6',ring:'#142b49',half:'#8d3035'},
- {name:'REEF',face:'#126761',edge:'#05201e',accent:'#feaf4a',metal:'#ccd7de',ring:'#072c29',half:'#072c29'},
- {name:'AURUM',face:'#fff2ce',edge:'#c7b38a',accent:'#a24820',metal:'#ffce82',ring:'#a17a4a',half:'#a17a4a'}
+ {name:'GMT',face:'#132e3e',edge:'#06151f',accent:'#f2b069',metal:'#e2e4e6',ring:'#142b49',half:'#8d3035'},
+ {name:'DIVER',face:'#126761',edge:'#05201e',accent:'#feaf4a',metal:'#ccd7de',ring:'#072c29',half:'#072c29'},
+ {name:'DRESS',face:'#fff2ce',edge:'#c7b38a',accent:'#a24820',metal:'#ffce82',ring:'#a17a4a',half:'#a17a4a'}
 ];
 let variant=0,amount=0,selected=0,side=false,yaw=-.41,pitch=.25,roll=-.33,drag;
 let renderer,scene,camera,model,parts,seconds;
@@ -50,8 +50,8 @@ function face(c,bezel=false){
  }
  c.restore();
  }
- c.fillStyle=font;c.font='.12px Georgia';c.fillText('A T L A S',0,-.365);
- c.font='bold .047px Arial';c.fillText(v.name,0,.345);c.fillStyle=dress?'#67432c':v.accent;c.font='.041px Arial';c.fillText('A U T O M A T I C',0,.432);
+ c.fillStyle=font;
+ c.font='bold .071px Arial';c.fillText(v.name,0,-.365);c.fillStyle=dress?'#67432c':v.accent;c.font='.041px Arial';c.fillText('A U T O M A T I C',0,.432);
  if(!dress){c.fillStyle='ivory';c.fillRect(.47,-.073,.189,.146);c.fillStyle='#172531';c.font='bold .112px Arial';c.fillText('13',.562,.005)}
 }
 function mesh(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
@@ -179,7 +179,7 @@ if(studio){
  side=false;$('#back').textContent='Case back';pitch=.25+.77*n/100;yaw=-.41;roll=-.33+.27*n/100;draw()
  }
  buttons('versions').forEach((b,i)=>b.onclick=()=>{variant=i;mark('versions',i);selected=0;explain();if(renderer)build();update(0);
- $('#compare').href=['references.html?code=126710BLRO','references.html?code=124060','condition.html'][i];$('#compare').textContent=['Explore GMT asking prices →','Explore Submariner prices →','Explore condition premiums →'][i]});
+ $('#compare').href=['references.html?code=126710BLRO','references.html?code=124060','condition.html'][i];$('#compare').textContent=['See Rolex GMT-Master II prices →','See Rolex Submariner prices →','Compare Rolex condition premiums →'][i]});
  buttons('layers').forEach((b,i)=>b.onclick=()=>{selected=i;explain();update(100);if(renderer){parts[i].scale.setScalar(1.15);draw();parts[i].scale.setScalar(1)}});
  $('#explode').oninput=e=>update(+e.target.value);$('#split').onclick=()=>update(amount?0:100);
  $('#back').onclick=()=>{if(side){update(0);return}update(0);side=true;pitch=.11;yaw=PI+.15;selected=3;explain();$('#back').textContent='Dial side';draw()};

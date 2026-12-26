@@ -38,7 +38,7 @@ def render():
 <title>{title} · Rolex Market Atlas — Abhimanyu Lakra</title>
 <meta name="description" content="Explore Rolex asking prices, compare exact references and investigate condition, dealer activity and the mechanics of an original 3D watch.">
 <link rel="stylesheet" href="assets/atlas.css?v=3"><link rel="icon" href="assets/mark.svg">
-<script defer src="assets/data.js"></script><script defer src="assets/site.js?v=3"></script>
+<script defer src="assets/data.js"></script><script defer src="assets/site.js?v={4 if key in ('index','studio') else 3}"></script>
 </head><body data-page="{key}">
 <a class="skip" href="#main">Skip to analysis</a>
 <header><div class="wrap top"><a class="logo" href="index.html"><img width="36" height="36" src="assets/mark.svg" alt="">Market Atlas</a>

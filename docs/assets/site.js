@@ -11,7 +11,7 @@ const dateField=()=>pick('when','Snapshot',dates,dates[Number(query.get('month')
 const cards=items=>`<div class="stats">${items.map(([title,value,desc],i)=>`<div class="stat ${i===2?'em':''}"><b>${title}</b><strong>${value}</strong><small>${desc}</small></div>`).join('')}</div>`;
 const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const intro=(cap,title,desc)=>`<section class="hero"><div class="wrap intro"><div class="cap">${cap}</div><h1>${title}</h1><p>${desc}</p></div></section>`;
-const art=`<div class="art"><div class="watch" tabindex="0" aria-label="Original Atlas watch. Drag or use the arrow keys to rotate."></div><span class="tag">ATLAS 01 &nbsp; / &nbsp; DRAG TO ROTATE</span></div>`;
+const art=`<div class="art"><div class="watch" tabindex="0" aria-label="Illustrative mechanical watch. Drag or use the arrow keys to rotate."></div><span class="tag">3D ILLUSTRATION &nbsp; / &nbsp; DRAG TO ROTATE</span></div>`;
 const download=`<a href="Rolex-Market-Atlas.twbx" class="btn" download>Download workbook (.twbx) ↓</a>`;
 const viewURL='https://public.tableau.com/views/Rolex-Market-Atlas/01Markets';
 const clear=`<button class="clear" id="clear">Clear selection</button>`;
@@ -145,13 +145,13 @@ function condition(){
  });
 }
 function studio(){
- main.innerHTML=`<section id="studio"><div class="wrap stage">${art}<div><div class="cap">05 / Watch studio</div><h1>Inside the Atlas</h1><p>Explore three original mechanical watch designs. Drag to rotate, then separate the layers to inspect the movement.</p>
- <div class="flex" id="versions">${['Meridian GMT','Reef diver','Aurum dress'].map((name,i)=>`<button aria-pressed="${i===0}">${name}</button>`).join('')}</div>
+ main.innerHTML=`<section id="studio"><div class="wrap stage">${art}<div><div class="cap">05 / Watch studio</div><h1>Inside a mechanical watch</h1><p>Rolex Market Atlas is the name of this research project. These unbranded 3D illustrations show how watches work. The price charts use real Rolex reference codes.</p>
+ <div class="flex" id="versions">${['GMT watch','Dive watch','Dress watch'].map((name,i)=>`<button aria-pressed="${i===0}">${name}</button>`).join('')}</div>
  <div class="row"><label for="explode">Separate components</label><output id="amount">0%</output></div><input type="range" id="explode" value="0" min="0" max="100">
  <div class="flex"><button id="split">Exploded view</button><button id="back">Case back</button><button id="home">Reset view</button></div>
  <div class="panel"><div class="flex" id="layers">${['Bezel','Hands','Dial','Movement','Case'].map((name,i)=>`<button aria-pressed="${i===0}">${name}</button>`).join('')}</div><p id="explain" aria-live="polite"></p></div>
- <a id="compare" class="sub" href="references.html">Explore GMT asking prices →</a></div></div></section>
- <div class="wrap plate"><h3>Design study</h3><p>These are original illustrations by the Atlas project. The gear train and parts are simplified for exploration. No scan, manufacturer CAD or model-specific specifications are used. The pricing data on the other pages refers to actual Rolex listings.</p></div>`;
+ <a id="compare" class="sub" href="references.html?code=126710BLRO">See Rolex GMT-Master II prices →</a></div></div></section>
+ <div class="wrap plate"><h3>From the illustration to the data</h3><p>Drag to rotate the watch, then separate the layers to see the gears. These simplified designs illustrate watch types. They do not reproduce a particular Rolex model or movement. For a real comparison, follow the price link and look up the GMT-Master II (126710BLRO) or Submariner (124060).</p></div>`;
 }
 function methods(){
  const repo='https://github.com/manyucr7/rolex-market-atlas';
@@ -168,4 +168,4 @@ function methods(){
  <p>Rendered with <a href="assets/three-LICENSE.txt">Three.js</a>. All designs are independent illustrations. The data is a fixed snapshot and does not update automatically.</p></section>`;
 }
 ({index:markets,references,activity,condition,studio,methods})[page]();
-if($('.watch')){const s=document.createElement('script');s.src='assets/watch.js';document.body.append(s)}
+if($('.watch')){const s=document.createElement('script');s.src='assets/watch.js?v=4';document.body.append(s)}
