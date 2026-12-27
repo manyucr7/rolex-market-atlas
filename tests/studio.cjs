@@ -21,7 +21,7 @@ const context=vm.createContext({
  makeWatch:panel=>({lighting(dark){panel.night=dark},update(index,band,focus,amount,back,zoom,w){assert.ok(w.bands.includes(band))}})
 });
 context.window=context;
-for(const asset of ['catalog','editions','models','mix','markets-data','studio']){
+for(const asset of ['catalog','editions','models','mix','markets-data','resale','studio']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/assets/'+asset+'.js'),'utf8'),context,{filename:asset});
 }
 const {watches,ordered,libraryCodes,records,peers}=vm.runInContext('({watches,ordered,libraryCodes,records,peers})',context);
@@ -68,6 +68,44 @@ for(const panel of ['#bench0','#bench1']){
 const tudor=watches.find(w=>w.code==='M7939G1A0NRU-0003');
 assert.equal(tudor.mm,39);
 assert.equal(peers(tudor).map(w=>w.bands[0]).join(','),'Five-link steel,Three-link steel,Black rubber');
+const {resale,askingPrice,mixPanel}=vm.runInContext('({resale,askingPrice,mixPanel})',context);
+const missing=watches.filter(w=>!w.stats);
+assert.equal(missing.length,13);
+assert.equal(watches.filter(resale).length,15);
+for(const w of watches){
+ if(w.stats?.[4]!=null){
+  assert.equal(resale(w),null);
+  assert.match(askingPrice(w),/2023 median/);
+  continue;
+ }
+ const q=resale(w),card=mixPanel([w]);
+ assert.ok(q.count>=5 && q.median>0);
+ assert.ok(askingPrice(w).includes(q.date));
+ assert.ok(card.includes(q.source) && card.includes(q.date));
+ assert.ok(!card.includes('Bars show'));
+ if(q.source==='Chrono24'){
+  assert.ok(q.low<=q.median && q.median<=q.high);
+  assert.ok(card.includes(encodeURIComponent(w.code)));
+ }else{
+  const us=context.comparisons.library.find(r=>r.Code===w.code && r.Benchmark==='US' && r.Snapshot===q.date);
+  assert.equal(q.median,us.PriceUSD);
+  assert.equal(q.count,us.Listings);
+ }
+}
+assert.equal(resale({...tudor,brand:'Omega'}),undefined);
+const hulk=watches.find(w=>w.code==='116610LV');
+assert.match(mixPanel([hulk,tudor]),/only calculate a price gap/);
+assert.doesNotMatch(mixPanel([hulk,tudor]),/above|below 116610LV/);
+assert.match(mixPanel([hulk,watches.find(w=>w.code==='126610LV')]),/above|below/);
+node('#one').onclick();
+choose('#bench0.pick',tudor.code);
+for(const [w,price] of peers(tudor).map((w,i)=>[w,['$5,100','$4,600','$4,300'][i]])){
+ choose('#bench0.band7',w.code);
+ for(const key of ['#specs','#mixStudy']){
+  assert.ok(node(key).innerHTML.includes('≈ '+price));
+  assert.ok(node(key).innerHTML.includes(w.code));
+ }
+}
 node('#find').value='Hulk';node('#find').oninput();
 assert.match(node('#total').textContent,/of 1$/);
 console.log(watches.length,'references across both panels,',watches.filter(w=>w.stats).length,'archive matches,',records.length,'unique records');

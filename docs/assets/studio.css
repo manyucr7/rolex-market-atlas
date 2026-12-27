@@ -69,3 +69,11 @@
  .double .art{padding-top:38px}
  .double .art .watch{top:36px}
 }
+
+#specs .resaleLink{display:inline-block;text-decoration:none;color:var(--teal)}
+#specs .resaleLink:hover strong{text-decoration:underline}
+#specs .resaleLink small{display:block;color:var(--muted);font:12px/1.6 var(--mono)}
+#mixStudy .resaleCard{border-top:3px solid var(--teal)}
+#mixStudy .resaleCard .big{color:var(--teal)}
+#mixStudy .resaleCard small{display:block;max-width:64ch}
+#mixStudy .resaleCard a{color:var(--teal);font-weight:600}

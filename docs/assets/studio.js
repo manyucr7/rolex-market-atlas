@@ -85,10 +85,10 @@ $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><
 ${controls}</div></section>
 <section class="wrap plate"><div class="overline">On the bench</div><h2 id="sectionHeading">Watch anatomy</h2><p id="compareNote"></p><div class="scroll" id="specs"></div>
 <p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. Dials, brand marks and movements are simplified illustrations. The night glow is simulated and may differ from the actual watch. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
-<section id="mixStudy" class="band"></section><div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. A dash means there’s no exact archive match.</p>
+<section id="mixStudy" class="band"></section><div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. The count and median come from 2023. Where the archive has no usable median, ≈ marks a dated resale estimate for a Studio watch.</p>
 <div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Hulk, Black Bay, 126610LV…" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
-<div class="scroll"><table><thead><tr><th>Brand</th><th>Model or nickname</th><th>Reference</th><th>Listings</th><th>Median ask</th><th>Studio</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
-<details><summary>Additional band sources</summary><div id="notes"></div></details><p class="fine">Data from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>. Sparse or inconsistent listing labels can split one watch across multiple codes. Medians are hidden below ten listings.</p></section>`;
+<div class="scroll"><table><thead><tr><th>Brand</th><th>Model or nickname</th><th>Reference</th><th>2023 listings</th><th>Asking price</th><th>Studio</th><th>External search</th></tr></thead><tbody id="records7"></tbody></table></div></div>
+<details><summary>Additional band sources</summary><div id="notes"></div></details><p class="fine">Archive data from <a href="https://www.kaggle.com/datasets/philmorekoung11/luxury-watch-listings">Philmore Koung</a>. Sparse or inconsistent listing labels can split one watch across multiple codes. 2023 medians are hidden below ten listings. Resale estimates use separate samples from Chrono24 or the Watch Library.</p></section>`;
 function paint(i){
  const w=watches[slots[i]],root=$('#bench'+i),el=s=>root.querySelector(s);
  el('.brandPick').value=w.brand;
@@ -113,15 +113,39 @@ function paint(i){
  'Alternative bracelet for this base reference.','Rubber strap offered by a third party for the 3861 Moonwatch.','Alternative from the 79030B range.',
  'One of 83 historical listings recorded rubber. Factory status and fit are unverified.','Owner-reported conversion with replacement end links. Fit is unverified.'][slots[i]];
 }
+function resale(w){
+ return w && w.stats?.[4]==null ? window.resaleAsks?.[w.brand+'|'+w.code] : null;
+}
+const estimate=q=>'≈ '+usd(Math.round(q.median/100)*100);
+function askingPrice(w){
+ const quote=resale(w);
+ if(quote)return `<a class="resaleLink" href="#mixStudy"><strong>${estimate(quote)}</strong> · ${quote.source==='Chrono24'?'Chrono24':'US'} resale ask <small>${quote.date} ↓</small></a>`;
+ if(w.stats?.[4]!=null)return `${usd(w.stats[4])} · 2023 median · ${w.stats[3].toLocaleString('en-US')} listings`;
+ return `<a href="${listings(w.brand,w.code)}" target="_blank" rel="noopener noreferrer">Check Chrono24 ↗</a>`;
+}
+function resaleCard(w,q,name){
+ const chrono=q.source==='Chrono24';
+ const source=chrono?`<a href="${listings(w.brand,w.code)}" target="_blank" rel="noopener noreferrer">Check Chrono24 listings ↗</a>`:
+  `<a href="references.html?code=${w.code}">See US and international prices ↗</a>`;
+ const reason=w.stats?'The 2023 archive has fewer than 10 listings for this reference.':'This reference is missing from the 2023 archive.';
+ return `<article class="panel resaleCard">${name}
+  <div class="overline">${chrono?'Chrono24':'US'} resale ask · ${q.date}</div>
+  <div class="big">${estimate(q)}</div>
+  <p>${q.count<10?'Small sample · ':''}Rounded median of ${q.count} ${chrono?'Chrono24':'US'} listings${chrono?`, ranging from ${usd(q.low)} to ${usd(q.high)}`:' from Timepiece Hunter'}.</p>
+  <small>${reason} This estimate covers the reference as a whole. Condition, dial and accessories can affect the price.</small>
+  <p>${source}</p></article>`;
+}
 function mixPanel(list){
  const ask=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(v)?0:2});
  const cards=list.map(w=>{
   const key=w.brand+'|'+w.code,rows=archiveMix.rows[key];
   const name=`<div class="overline">${w.brand} · ${w.code}</div><h3>${w.title}</h3>`;
+  const quote=resale(w);
+  if(quote)return resaleCard(w,quote,name);
   if(!rows)return `<article class="panel">${name}<p>${w.stats?'Fewer than ten listings. The price and condition breakdown are withheld.':'No exact brand and reference match in the 2023 archive.'}</p></article>`;
   const n=w.stats[3],rest=n-rows.reduce((s,r)=>s+r[1],0);
   return `<article class="panel">${name}<div class="big">${ask(w.stats[4])}</div>
-   <p>Median ask across ${n.toLocaleString('en-US')} listings</p>
+   <p>2023 median ask across ${n.toLocaleString('en-US')} listings</p>
    <div class="mixLegend">Condition &amp; share <span>Median ask</span></div>
    ${rows.map(([condition,count,amount])=>`<div class="priceRow"><span>${condition} · ${count} (${(100*count/n).toFixed(1)}%)</span><strong>${amount==null?'—':usd(amount)}</strong></div><div class="meter"><i style="width:${100*count/n}%"></i></div>`).join('')}
    ${rest?'<small>Small condition groups account for '+rest+' more listing'+(rest===1?'':'s')+'.</small>':''}</article>`
@@ -131,9 +155,14 @@ function mixPanel(list){
  if(b&&a.stats?.[4]!=null&&b.stats?.[4]!=null){
   const gap=b.stats[4]-a.stats[4];
   caption=gap===0?'The two archive medians are equal.':`${b.code} was ${ask(Math.abs(gap))} (${(100*Math.abs(gap)/a.stats[4]).toFixed(1)}%) ${gap>0?'above':'below'} ${a.code}. The gap reflects the whole listing mix. It cannot isolate the value of a particular feature.`;
- }else if(b)caption='A price comparison needs at least ten listings for each exact reference. No substitute prices are used.';
- return `<div class="overline">2023 archive · USD assumed</div><h2>Asking prices by condition</h2><p>${caption}</p>
-  <div class="mixGrid">${cards.join('')}</div><p class="fine">Bars show the share of all listings for each reference. Groups below five are pooled. Medians require ten or more listings. These figures cover all configurations under each code.</p>`
+ }
+ const estimates=list.filter(resale).length, mixed=estimates>0 && estimates<list.length;
+ if(estimates)caption=(mixed?'I only calculate a price gap when both watches have a 2023 median. ':'')+
+  'Each estimate is the median asking price rounded to the nearest $100. These snapshots exclude extra costs and don’t track live offers or completed sales.';
+ const archiveNote='The 2023 archive assumes USD. Bars show the share of listings in each condition. Groups below five are pooled. Archive medians require at least ten listings and cover all configurations under each code.';
+ return `<div class="overline">${estimates?'Price guide · USD':'2023 archive · USD assumed'}</div>
+  <h2>${mixed?'Archive and resale asking prices':estimates?'Estimated resale price':'Asking prices by condition'}</h2><p>${caption}</p>
+  <div class="mixGrid">${cards.join('')}</div>${estimates<list.length?`<p class="fine">${archiveNote}</p>`:''}`
 }
 
 function specs(){
@@ -142,7 +171,7 @@ function specs(){
  $('#sectionHeading').textContent=dual?'Component comparison':'Watch anatomy';
  $('#compareNote').textContent=dual?'Select a row to isolate that part on both watches. The drawings use a common display size.':'Select a row to examine that part in 3D.';
  const row=(k,fn)=>`<tr><th>${k}</th>${list.map((v,i)=>`<td>${fn(v,i)}</td>`).join('')}</tr>`;
- $('#specs').innerHTML=`<table><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Case diameter',w=>(w.mm??w.stats[5])+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('2023 median ask',w=>w.stats?usd(w.stats[4])+' · '+w.stats[3]+' listings':'No exact archive match')}</tbody></table>`;
+ $('#specs').innerHTML=`<table><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Case diameter',w=>(w.mm??w.stats[5])+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('Asking price',askingPrice)}</tbody></table>`;
  all('[data-part]').forEach(b=>{b.setAttribute('aria-pressed',Number(b.dataset.part)===focus);b.onclick=()=>{focus=Number(b.dataset.part)===focus?-1:Number(b.dataset.part);back=false;amount=0;zoom=1;refresh();if(b.closest('table')||!b.isConnected)$('#benches').scrollIntoView({block:'start'})}})
 }
 function refresh(){
@@ -210,7 +239,9 @@ function search(){
  $('#records7').replaceChildren();for(const {row:[b,c,f,n,p],w} of list.slice(page7,page7+10)){
  const tr=document.createElement('tr');
  const label=w?(w.title.startsWith(w.family)?w.title:w.family+' · '+w.title):f;
- for(const value of [b,label||'Unknown',c,n??'—',n?usd(p):'—'])tr.insertCell().textContent=value;
+ const quote=resale(w);
+ const price=quote?`${estimate(quote)} · resale · ${quote.date}`:n?usd(p):'—';
+ for(const value of [b,label||'Unknown',c,n??'—',price])tr.insertCell().textContent=value;
  const cell=tr.insertCell();
  if(w)for(const [i,title] of ['View 3D','Compare'].entries()){
   const button=document.createElement('button');button.textContent=title;

@@ -23,9 +23,9 @@ def page_assets(key):
         return ('<link rel="stylesheet" href="assets/studio.css">'
                 '<script defer src="assets/methods.js?v=story"></script>')
     if key == 'studio':
-        scripts = ['catalog','mix','editions','models','collector','studio']
-        return ('<link rel="stylesheet" href="assets/studio.css?v=109">' +
-                ''.join(f'<script defer src="assets/{name}.js?v=109"></script>' for name in scripts))
+        scripts = ['catalog','mix','editions','models','collector','resale','studio']
+        return ('<link rel="stylesheet" href="assets/studio.css?v=110">' +
+                ''.join(f'<script defer src="assets/{name}.js?v=110"></script>' for name in scripts))
     version = 9
     return ('<script defer src="assets/data.js"></script>'
             + ('<script defer src="assets/dealer-coverage.js?v=9"></script>' if key == 'activity' else '')
