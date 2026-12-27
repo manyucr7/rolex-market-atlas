@@ -84,6 +84,7 @@ $('#main').innerHTML=`<section class="room"><div class="wrap"><div class="row"><
 <div class="links7"><a class="listing" target="_blank" rel="noopener noreferrer">Search Chrono24 ↗</a><a class="library7" hidden>Compare markets ↗</a><a class="source7" target="_blank" rel="noopener noreferrer">Reference notes ↗</a></div></div></article>`).join('')}</div>
 ${controls}</div></section>
 <section class="wrap plate"><div class="overline">On the bench</div><h2 id="sectionHeading">Watch anatomy</h2><p id="compareNote"></p><div class="scroll" id="specs"></div>
+<p class="fine">The going price is the median asking price for that reference, rounded to the nearest $100. It’s a snapshot of listings, not a confirmed sale price. Differences in condition, sellers and location make the two samples unsuitable for measuring price changes.</p>
 <p class="fine">Case sizes are nominal where available, otherwise the most reported size in the 2023 archive. Historical medians use exact brand and reference matches, with USD assumed. Each illustration shows one possible dial. Band options are a selection of factory, archive and illustrative pairings. Chrono24 opens a separate search. Results can vary and do not feed the historical medians. A reported strap or third-party conversion is no guarantee of fit. Dials, brand marks and movements are simplified illustrations. The night glow is simulated and may differ from the actual watch. The eight views are simplified assemblies. The gears and bridges are illustrative, and the rear view is a cutaway. No manufacturer CAD or affiliation.</p>
 <section id="mixStudy" class="band"></section><div class="band" id="catalogue"><div class="overline">Studio &amp; 2023 archive</div><h2>Find a reference</h2><p>Search by nickname, model or reference. I’ve included all ${catalog.length.toLocaleString('en-US')} archived references alongside the 3D collection. The count and median come from 2023. Where the archive has no usable median, ≈ marks a dated resale estimate for a Studio watch.</p>
 <div class="tools7"><select aria-label="Filter brand" id="brand"><option value="">All five brands</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><input id="find" type="search" placeholder="Hulk, Black Bay, 126610LV…" aria-label="Model or reference"><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></div>
@@ -165,13 +166,40 @@ function mixPanel(list){
   <div class="mixGrid">${cards.join('')}</div>${estimates<list.length?`<p class="fine">${archiveNote}</p>`:''}`
 }
 
+function priceReveal(w,i){
+ if(w.stats?.[4]==null)return '<small>Resale ask shown above</small>';
+ const q=window.resaleAsks?.[w.brand+'|'+w.code];
+ const search=`<a href="${listings(w.brand,w.code)}" target="_blank" rel="noopener noreferrer">Check Chrono24 ↗</a>`;
+ if(!q)return search;
+ const chrono=q.source==='Chrono24';
+ const tracker=q.source==='WatchCharts';
+ const source=chrono?'Chrono24 sample':tracker?'WatchCharts':'US · Timepiece Hunter';
+ const link=tracker?`<a href="https://watchcharts.com/${q.path}" target="_blank" rel="noopener noreferrer">View on WatchCharts ↗</a>`:
+  chrono?search:`<a href="references.html?code=${w.code}">Compare markets ↗</a>`;
+ const prior=$('#quote'+i);
+ const keepOpen=prior?.open && prior.dataset.refCode===w.code;
+ return `<details class="askReveal" id="quote${i}" data-ref-code="${w.code}"${keepOpen?' open':''}>
+  <summary><span>See the price</span><span>Hide price</span><span class="askName"> for ${w.brand} ${w.code}</span></summary>
+  <div class="askDetails">
+   <strong>${estimate(q)}</strong>
+   <small>${q.date} · USD</small>
+   <div>${source}</div>
+   <div>Median ask · ${q.count.toLocaleString('en-US')} listings</div>
+   ${tracker?`<div>Seen since ${q.since}</div>`:''}
+   ${chrono?`<div>${usd(q.low)} – ${usd(q.high)}</div>`:''}
+   ${q.count<10?'<small>Small sample</small>':''}
+   ${link}
+  </div>
+ </details>`;
+}
 function specs(){
  const list=slots.slice(0,dual?2:1).map(i=>watches[i]);
  $('#mixStudy').innerHTML=mixPanel(list);
  $('#sectionHeading').textContent=dual?'Component comparison':'Watch anatomy';
  $('#compareNote').textContent=dual?'Select a row to isolate that part on both watches. The drawings use a common display size.':'Select a row to examine that part in 3D.';
  const row=(k,fn)=>`<tr><th>${k}</th>${list.map((v,i)=>`<td>${fn(v,i)}</td>`).join('')}</tr>`;
- $('#specs').innerHTML=`<table><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Case diameter',w=>(w.mm??w.stats[5])+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('Asking price',askingPrice)}</tbody></table>`;
+ const reveal=list.some(w=>w.stats?.[4]!=null)?row('Curious about the going price?',priceReveal):'';
+ $('#specs').innerHTML=`<table class="${dual?'paired':'single'}"><thead>${row('Component',w=>w.brand+' · '+w.title)}</thead><tbody>${row('Reference',w=>w.code)}${row('Case diameter',w=>(w.mm??w.stats[5])+' mm')}${parts.map((p,j)=>row(`<button data-part="${j}">${p}</button>`,(w,i)=>j===5?w.bands[bands[i]]:w.info[j])).join('')}${row('Asking price',askingPrice)}${reveal}</tbody></table>`;
  all('[data-part]').forEach(b=>{b.setAttribute('aria-pressed',Number(b.dataset.part)===focus);b.onclick=()=>{focus=Number(b.dataset.part)===focus?-1:Number(b.dataset.part);back=false;amount=0;zoom=1;refresh();if(b.closest('table')||!b.isConnected)$('#benches').scrollIntoView({block:'start'})}})
 }
 function refresh(){

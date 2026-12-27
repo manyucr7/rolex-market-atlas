@@ -72,21 +72,37 @@ const {resale,askingPrice,mixPanel}=vm.runInContext('({resale,askingPrice,mixPan
 const missing=watches.filter(w=>!w.stats);
 assert.equal(missing.length,13);
 assert.equal(watches.filter(resale).length,15);
+const {priceReveal}=vm.runInContext('({priceReveal})',context);
+assert.equal(Object.keys(context.resaleAsks).length,watches.length);
 for(const w of watches){
+ const reveal=priceReveal(w,0);
+ const q=context.resaleAsks[w.brand+'|'+w.code],card=mixPanel([w]);
  if(w.stats?.[4]!=null){
   assert.equal(resale(w),null);
   assert.match(askingPrice(w),/2023 median/);
-  continue;
+  assert.match(reveal,/See the price/);
+  assert.doesNotMatch(reveal,/ open>/);
+  assert.ok(reveal.includes('≈ $'+(Math.round(q.median/100)*100).toLocaleString('en-US')));
+  assert.ok(reveal.includes(q.date) && reveal.includes(q.source));
+  assert.ok(reveal.includes(q.count.toLocaleString('en-US')+' listings'));
+ }else{
+  assert.doesNotMatch(reveal,/See the price/);
+  assert.equal(resale(w),q);
+  assert.ok(askingPrice(w).includes(q.date));
+  assert.ok(card.includes(q.source) && card.includes(q.date));
+  assert.ok(!card.includes('Bars show'));
  }
- const q=resale(w),card=mixPanel([w]);
  assert.ok(q.count>=5 && q.median>0);
- assert.ok(askingPrice(w).includes(q.date));
- assert.ok(card.includes(q.source) && card.includes(q.date));
- assert.ok(!card.includes('Bars show'));
  if(q.source==='Chrono24'){
   assert.ok(q.low<=q.median && q.median<=q.high);
-  assert.ok(card.includes(encodeURIComponent(w.code)));
+  assert.ok((resale(w)?card:reveal).includes(encodeURIComponent(w.code)));
+ }else if(q.source==='WatchCharts'){
+  assert.match(q.path,/^watch_model\/\d+-[a-z0-9-]+\/overview$/);
+  assert.ok(reveal.includes('https://watchcharts.com/'+q.path));
+  assert.ok(reveal.includes(q.since));
  }else{
+  assert.equal(q.source,'Timepiece Hunter');
+  assert.equal(w.brand,'Rolex');
   const us=context.comparisons.library.find(r=>r.Code===w.code && r.Benchmark==='US' && r.Snapshot===q.date);
   assert.equal(q.median,us.PriceUSD);
   assert.equal(q.count,us.Listings);
@@ -98,7 +114,21 @@ assert.match(mixPanel([hulk,tudor]),/only calculate a price gap/);
 assert.doesNotMatch(mixPanel([hulk,tudor]),/above|below 116610LV/);
 assert.match(mixPanel([hulk,watches.find(w=>w.code==='126610LV')]),/above|below/);
 node('#one').onclick();
+choose('#bench0.pick','126610LV');
+assert.match(node('#specs').innerHTML,/\$18,448 · 2023 median · 400 listings/);
+assert.match(node('#specs').innerHTML,/≈ \$15,400/);
+node('#two').onclick();
+choose('#bench1.pick',hulk.code);
+const buttonCount=()=>node('#specs').innerHTML.split('See the price').length-1;
+assert.equal(buttonCount(),2);
+choose('#bench1.pick',tudor.code);
+assert.equal(buttonCount(),1);
 choose('#bench0.pick',tudor.code);
+assert.equal(buttonCount(),0);
+assert.doesNotMatch(node('#specs').innerHTML,/Curious about/);
+node('#one').onclick();
+choose('#bench0.pick',tudor.code);
+assert.doesNotMatch(node('#specs').innerHTML,/Curious about/);
 for(const [w,price] of peers(tudor).map((w,i)=>[w,['$5,100','$4,600','$4,300'][i]])){
  choose('#bench0.band7',w.code);
  for(const key of ['#specs','#mixStudy']){

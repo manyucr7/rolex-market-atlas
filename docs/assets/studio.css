@@ -77,3 +77,28 @@
 #mixStudy .resaleCard .big{color:var(--teal)}
 #mixStudy .resaleCard small{display:block;max-width:64ch}
 #mixStudy .resaleCard a{color:var(--teal);font-weight:600}
+
+/* Keep the optional price and its source in view when a disclosure opens. */
+#specs{max-height:none}
+#specs tr:has(.askReveal)>*{background:#edf4ee;vertical-align:top}
+#specs tr:has(.askReveal) th{white-space:normal;max-width:155px;line-height:1.5;padding-top:20px}
+#specs .askReveal summary{list-style:none;display:inline-flex;align-items:center;gap:10px;background:var(--teal);color:white;border-radius:22px;padding:9px 16px;font-size:13px}
+.askReveal summary::-webkit-details-marker{display:none}
+#specs .askReveal summary:hover{background:var(--ink)}
+.askReveal summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.askReveal[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.askReveal[open] summary span:first-child,.askReveal:not([open]) summary span:nth-child(2){display:none}
+.askName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.askDetails{font-size:13px;color:var(--muted);line-height:1.55;padding:12px 0 4px;white-space:normal}
+.askDetails strong{display:block;color:var(--ink);font:30px/1.15 var(--serif)}
+.askDetails small{display:block;margin:5px 0;font:12px/1.5 var(--mono)}
+.askDetails a{display:inline-block;margin-top:6px;color:var(--teal);font-weight:600}
+@media(max-width:680px){
+ #specs .single{white-space:normal;overflow-wrap:anywhere}
+ #specs .single th{width:35%}
+ #specs .single th,#specs .single td{padding:11px 7px}
+ #specs .single button{padding:5px}
+ #specs .paired td{min-width:185px;max-width:230px;white-space:normal;overflow-wrap:anywhere}
+ #specs .paired th{min-width:116px;white-space:normal}
+ #specs .askReveal summary{padding:10px 12px}
+}
